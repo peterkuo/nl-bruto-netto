@@ -46,3 +46,11 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs nl-bruto-netto
 ## 已知限制與下一步
 - 未計入各雇主退休金自提（pensioenpremie）、Zvw 健保雇主端或 30% ruling 外籍減免。
 - 待轉正（移除 `Beta`）前須依 `languages.md` 與 `PERSONA-QA.md` 評估補齊全 18 語系 UI 與通過 5 角色黑盒假人驗貨（Persona QA）。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-26T21:07:06.876Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/nl-bruto-netto（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/nl-bruto-netto/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs nl-bruto-netto --sync --queue` 投遞至 `webApps` 待合批收錄。
