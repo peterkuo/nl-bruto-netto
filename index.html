@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="NL Bruto-Netto Salary — offline Netherlands Box 1 (2025–2026) gross-to-net calculator with Algemene Heffingskorting, Arbeidskorting, and 8% Vakantiegeld breakdown.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="NL Bruto-Netto Salary">
+  <meta property="og:description" content="Calculate Dutch Box 1 net monthly salary and 8% Vakantiegeld payout offline using 2025–2026 Belastingdienst brackets and tax credits.">
+  <title>NL Bruto-Netto Salary</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./calc.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">NL Bruto-Netto</strong>
+          <span class="region-badge" data-text="regionBadge">NL Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span class="label" data-text="heroLabel">Net monthly salary</span>
+        <span id="effBadge" class="status-pill" dir="ltr">2026 · Eff. 0.0%</span>
+      </div>
+      <div class="hero-metric">
+        <output id="monthlyNet" dir="ltr">€0.00</output>
+        <span class="sub-metric" data-text="perMonthSuffix">/ mo</span>
+      </div>
+      <div class="hero-strip">
+        <div class="strip-cell">
+          <span class="strip-label" data-text="vakNetLabel">Net Vakantiegeld (May)</span>
+          <strong id="vakNet" class="num" dir="ltr">€0.00</strong>
+          <small id="vakNote" class="muted num"></small>
+        </div>
+        <div class="strip-cell">
+          <span class="strip-label" data-text="annualNetLabel">Annual net total</span>
+          <strong id="annualNet" class="num accent-text" dir="ltr">€0.00</strong>
+          <small id="annualGrossSub" class="muted num" dir="ltr"></small>
+        </div>
+        <div class="strip-cell">
+          <span class="strip-label" data-text="marginalLabel">Marginal rate</span>
+          <strong id="marginalRate" class="num" dir="ltr">0.0%</strong>
+          <small class="muted" data-text="marginalNote">incl. credit taper</small>
+        </div>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="top-controls-row">
+        <div class="field">
+          <span class="label" data-text="periodLabel">Input basis</span>
+          <div class="seg-row" role="group">
+            <button type="button" class="seg-btn" data-period="monthly" data-text="periodMonthly">Monthly gross</button>
+            <button type="button" class="seg-btn" data-period="annual" data-text="periodAnnual">Annual gross</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="label" data-text="yearLabel">Tax year</span>
+          <div class="seg-row" role="group">
+            <button type="button" class="seg-btn" data-year="2026">2026</button>
+            <button type="button" class="seg-btn" data-year="2025">2025</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label id="grossLabel" for="grossInput" class="label" data-text="grossLabelMonthly">Gross monthly salary (EUR)</label>
+        <div class="stepper">
+          <button id="grossDown" type="button" aria-label="-100">−100</button>
+          <input id="grossInput" type="number" inputmode="decimal" min="0" max="1000000" step="50" value="4000">
+          <button id="grossUp" type="button" aria-label="+100">+100</button>
+        </div>
+        <input id="grossRange" type="range" min="1500" max="12000" step="50" value="4000" aria-label="Gross salary slider">
+        <div class="preset-row" role="group">
+          <button type="button" class="pill-sm" data-preset="0">€2,500</button>
+          <button type="button" class="pill-sm" data-preset="1">€3,500</button>
+          <button type="button" class="pill-sm" data-preset="2">€4,500</button>
+          <button type="button" class="pill-sm" data-preset="3">€6,000</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="vakLabel">8% Vakantiegeld (holiday allowance)</span>
+        <div class="vak-row" role="group">
+          <button type="button" class="mode-btn" data-vak="plus8" data-text="vakPlus8">+ 8% on top</button>
+          <button type="button" class="mode-btn" data-vak="incl8" data-text="vakIncl8">Incl. 8%</button>
+          <button type="button" class="mode-btn" data-vak="none" data-text="vakNone">0% None</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card breakdown-card">
+      <div class="chart-head">
+        <h2 class="chart-title" data-text="chartTitle">Box 1 Annual Split</h2>
+        <div class="legend" dir="ltr">
+          <span class="leg-item"><i class="swatch swatch-net"></i><span data-text="legendNet">Net</span></span>
+          <span class="leg-item"><i class="swatch swatch-tax"></i><span data-text="legendTax">Tax</span></span>
+          <span class="leg-item"><i class="swatch swatch-saved"></i><span data-text="legendSaved">Credits</span></span>
+        </div>
+      </div>
+
+      <div class="svg-wrap">
+        <svg id="bracketSvg" viewBox="0 0 640 76" role="img" aria-label="Box 1 gross to net split chart"></svg>
+      </div>
+      <div id="bracketSummary" class="muted num bracket-sub" dir="ltr"></div>
+
+      <dl class="ledger">
+        <div class="ledger-row">
+          <dt data-text="bdBaseGross">Base annual gross (12x)</dt>
+          <dd id="bdBaseGross" class="num" dir="ltr">€0.00</dd>
+        </div>
+        <div class="ledger-row">
+          <dt data-text="bdVakGross">8% Vakantiegeld gross</dt>
+          <dd id="bdVakGross" class="num" dir="ltr">€0.00</dd>
+        </div>
+        <div class="ledger-row">
+          <dt data-text="bdVakNet">Est. Vakantiegeld net</dt>
+          <dd id="bdVakNet" class="num warm-text" dir="ltr">€0.00</dd>
+        </div>
+        <div class="ledger-row ledger-total">
+          <dt data-text="bdTotalGross">Total annual gross</dt>
+          <dd id="bdTotalGross" class="num" dir="ltr">€0.00</dd>
+        </div>
+        <div class="ledger-row">
+          <dt data-text="bdBox1Tax">Box 1 tax (before credits)</dt>
+          <dd id="bdBox1Tax" class="num" dir="ltr">€0.00</dd>
+        </div>
+        <div class="ledger-row">
+          <dt data-text="bdAhk">Algemene heffingskorting</dt>
+          <dd id="bdAhk" class="num accent-text" dir="ltr">−€0.00</dd>
+        </div>
+        <div class="ledger-row">
+          <dt data-text="bdAk">Arbeidskorting</dt>
+          <dd id="bdAk" class="num accent-text" dir="ltr">−€0.00</dd>
+        </div>
+        <div class="ledger-row">
+          <dt data-text="bdTotalTax">Total income tax &amp; NI</dt>
+          <dd id="bdTotalTax" class="num warn-text" dir="ltr">−€0.00</dd>
+        </div>
+        <div class="ledger-row ledger-grand">
+          <dt data-text="bdTotalNet">Annual net take-home</dt>
+          <dd id="bdTotalNet" class="num accent-text" dir="ltr">€0.00</dd>
+        </div>
+      </dl>
+
+      <div class="action-row">
+        <button id="copySummary" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-text="copySummary">Copy summary</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <button id="share" type="button" data-text="share">Share</button>
+
+    <section class="help-section">
+      <h3 data-text="creditHeading">Loonheffingskorting (Tax Credits)</h3>
+      <div class="rule-list" role="group">
+        <button type="button" class="rule-btn" data-credit="on" data-text="creditOn">Applied (Main job — standard)</button>
+        <button type="button" class="rule-btn" data-credit="off" data-text="creditOff">Not applied (2nd job / no credits)</button>
+      </div>
+      <p data-text="creditNote"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; Official Constants</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="nl-bruto-netto.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=nl-bruto-netto&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+</body>
+</html>
