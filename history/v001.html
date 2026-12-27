@@ -1,0 +1,1699 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="NL Bruto-Netto Salary — offline Netherlands Box 1 (2025–2026) gross-to-net calculator with Algemene Heffingskorting, Arbeidskorting, and 8% Vakantiegeld breakdown.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="NL Bruto-Netto Salary">
+  <meta property="og:description" content="Calculate Dutch Box 1 net monthly salary and 8% Vakantiegeld payout offline using 2025–2026 Belastingdienst brackets and tax credits.">
+  <title>NL Bruto-Netto Salary</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --ink: #252f28;
+  --muted: #5b665e;
+  --accent: #2f5746;
+  --accent-soft: #e6eee9;
+  --warm: #a85418;
+  --warm-soft: #fbf1e7;
+  --warn: #a63429;
+  --line: #e2e0d5;
+  --soft: #ebe8dd;
+  --radius: 14px;
+  --tap-min: 44px;
+  font: 100%/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+* { box-sizing: border-box }
+
+/* Keep the backdrop full-bleed and the header below the upper blur. */
+:root { --top-gap: 40px }
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(40px, 6svh, 72px) }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 28px }
+}
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  justify-items: center;
+}
+
+main {
+  width: min(100%, 46rem);
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.title-row strong {
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.region-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+.ver-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 0.82rem;
+  color: var(--muted);
+  user-select: text;
+}
+
+.beta-tag { color: var(--muted); font-weight: 500 }
+.byline { color: var(--muted); opacity: 0.85 }
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+button, select, input[type="number"], #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  font: inherit;
+  border: 0;
+  border-radius: 11px;
+  background: var(--soft);
+  color: inherit;
+  padding: 8px 10px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+#language {
+  min-width: max(7.4rem, 112px);
+  max-width: none;
+  white-space: nowrap;
+  font-size: 0.94rem;
+}
+
+button:active { filter: brightness(0.92) }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.hero-card { gap: 10px }
+
+.hero-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.status-pill {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-metric {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+#monthlyNet {
+  font-size: clamp(2rem, 7vw, 2.9rem);
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.sub-metric {
+  font-size: 0.96rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.hero-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.strip-cell {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.strip-label {
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+.strip-cell strong {
+  font-size: 1rem;
+}
+
+.num { font-variant-numeric: tabular-nums }
+.muted { color: var(--muted); font-size: 0.78rem }
+.accent-text { color: var(--accent) }
+.warm-text { color: var(--warm) }
+.warn-text { color: var(--warn) }
+
+.top-controls-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 10px;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.seg-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.seg-btn, .mode-btn {
+  font-size: 0.86rem;
+  font-weight: 600;
+  padding: 8px 10px;
+  min-height: 44px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  line-height: 1.25;
+  text-align: center;
+}
+
+.seg-btn[aria-pressed="true"],
+.mode-btn[aria-pressed="true"],
+.pill-sm[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.stepper {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+}
+
+.stepper button {
+  min-width: 56px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  background: var(--soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.stepper input[type="number"] {
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+  font-size: 1.05rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  cursor: text;
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+  min-height: 36px;
+}
+
+.preset-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.pill-sm {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 6px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.vak-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.chart-title {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.legend {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.leg-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+.swatch-net { background: var(--accent) }
+.swatch-tax { background: #c56542 }
+.swatch-saved { background: #d6c38d }
+
+.svg-wrap {
+  width: 100%;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  padding: 6px 8px;
+}
+
+#bracketSvg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.bracket-sub {
+  text-align: center;
+  font-size: 0.78rem;
+}
+
+.ledger {
+  margin: 0;
+  display: grid;
+  gap: 4px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.ledger-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding-block: 3px;
+  font-size: 0.9rem;
+}
+
+.ledger-row dt {
+  color: var(--muted);
+}
+
+.ledger-row dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.ledger-total {
+  border-top: 1px solid var(--line);
+  padding-top: 6px;
+  margin-top: 2px;
+}
+
+.ledger-total dt {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.ledger-grand {
+  border-top: 1px solid var(--line);
+  padding-top: 7px;
+  margin-top: 2px;
+  font-size: 0.98rem;
+}
+
+.ledger-grand dt,
+.ledger-grand dd {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.action-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.btn-secondary {
+  flex: 1 1 12rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 600;
+  background: var(--soft);
+  border: 1px solid var(--line);
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  padding: 8px 14px;
+}
+
+.btn-ico {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+.disclaimer {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+@media (max-width: 600px) {
+  .hero-strip { grid-template-columns: 1fr 1fr }
+  .hero-strip .strip-cell:last-child { grid-column: 1 / -1; border-top: 1px dashed var(--line); padding-top: 6px }
+  .top-controls-row { grid-template-columns: 1fr }
+  .preset-row { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .vak-row { grid-template-columns: 1fr }
+}
+
+/* Help dialog & template update/history/footer rules */
+dialog {
+  color: inherit;
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+dialog::backdrop { background: #262d294d }
+dialog form { display: flex; align-items: center; justify-content: space-between; gap: 10px }
+h2 { margin: 0 }
+h3 { margin: 1rem 0 .25rem; font-size: 1rem }
+p { margin-top: .25rem }
+
+#share { display: block; width: 100%; margin-top: .75rem; background: var(--soft); font-weight: 600; overflow-wrap: anywhere }
+
+.help-section {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.rule-list {
+  display: grid;
+  gap: 6px;
+  margin-block: 8px;
+}
+
+.rule-btn {
+  text-align: start;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.rule-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+#offline { display: block; margin-top: 1rem; text-align: center; text-decoration: none }
+footer { border-top: 1px solid #d3d3c9; margin-top: 1.5rem; padding-top: 1rem; font-size: .92rem }
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem }
+.footer-links a { min-height: 44px; display: inline-flex; align-items: center }
+footer a, summary { color: var(--accent); cursor: pointer }
+pre { white-space: pre-wrap; overflow-wrap: anywhere }
+
+#update[hidden] { display: none }
+#update { max-width: 100%; padding: 8px 12px; border-radius: 10px; background: var(--soft); overflow-wrap: anywhere; margin-top: 12px }
+#update:disabled { opacity: .6 }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: .94rem }
+#offline { overflow-wrap: anywhere }
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line, #d3d3c9); overflow-wrap: anywhere }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer }
+#versions[open] { padding-bottom: 10px }
+#versions p { margin: 6px 0 12px; font-size: .94rem; line-height: 1.5 }
+.current-version { font-weight: 600 }
+#pastVersions { list-style: none; padding: 0; margin: 0 }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line, #d3d3c9); flex-wrap: wrap }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums }
+#pastVersions time { display: block; font-weight: 400; font-size: .85rem; color: var(--muted) }
+#pastVersions a, #allVersions { display: flex; align-items: center; justify-content: center; font: inherit; color: inherit; background: var(--soft); text-decoration: none; padding: 8px 12px; border-radius: 12px; min-width: 48px; min-height: 44px; text-align: center; touch-action: manipulation }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100% }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer }
+#versions [hidden] { display: none }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px }
+#pastVersions a:active { opacity: .72 }
+
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: .92rem;
+  max-width: min(92vw, 26rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  box-shadow: 0 6px 20px #0003;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .18s ease;
+}
+#toast:popover-open, #toast.show { opacity: 1 }
+#toast.has-action { pointer-events: auto }
+#undoBtn[hidden] { display: none }
+#undoBtn {
+  min-width: auto;
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">NL Bruto-Netto</strong>
+          <span class="region-badge" data-text="regionBadge">NL Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span class="label" data-text="heroLabel">Net monthly salary</span>
+        <span id="effBadge" class="status-pill" dir="ltr">2026 · Eff. 0.0%</span>
+      </div>
+      <div class="hero-metric">
+        <output id="monthlyNet" dir="ltr">€0.00</output>
+        <span class="sub-metric" data-text="perMonthSuffix">/ mo</span>
+      </div>
+      <div class="hero-strip">
+        <div class="strip-cell">
+          <span class="strip-label" data-text="vakNetLabel">Net Vakantiegeld (May)</span>
+          <strong id="vakNet" class="num" dir="ltr">€0.00</strong>
+          <small id="vakNote" class="muted num"></small>
+        </div>
+        <div class="strip-cell">
+          <span class="strip-label" data-text="annualNetLabel">Annual net total</span>
+          <strong id="annualNet" class="num accent-text" dir="ltr">€0.00</strong>
+          <small id="annualGrossSub" class="muted num" dir="ltr"></small>
+        </div>
+        <div class="strip-cell">
+          <span class="strip-label" data-text="marginalLabel">Marginal rate</span>
+          <strong id="marginalRate" class="num" dir="ltr">0.0%</strong>
+          <small class="muted" data-text="marginalNote">incl. credit taper</small>
+        </div>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="top-controls-row">
+        <div class="field">
+          <span class="label" data-text="periodLabel">Input basis</span>
+          <div class="seg-row" role="group">
+            <button type="button" class="seg-btn" data-period="monthly" data-text="periodMonthly">Monthly gross</button>
+            <button type="button" class="seg-btn" data-period="annual" data-text="periodAnnual">Annual gross</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="label" data-text="yearLabel">Tax year</span>
+          <div class="seg-row" role="group">
+            <button type="button" class="seg-btn" data-year="2026">2026</button>
+            <button type="button" class="seg-btn" data-year="2025">2025</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label id="grossLabel" for="grossInput" class="label" data-text="grossLabelMonthly">Gross monthly salary (EUR)</label>
+        <div class="stepper">
+          <button id="grossDown" type="button" aria-label="-100">−100</button>
+          <input id="grossInput" type="number" inputmode="decimal" min="0" max="1000000" step="50" value="4000">
+          <button id="grossUp" type="button" aria-label="+100">+100</button>
+        </div>
+        <input id="grossRange" type="range" min="1500" max="12000" step="50" value="4000" aria-label="Gross salary slider">
+        <div class="preset-row" role="group">
+          <button type="button" class="pill-sm" data-preset="0">€2,500</button>
+          <button type="button" class="pill-sm" data-preset="1">€3,500</button>
+          <button type="button" class="pill-sm" data-preset="2">€4,500</button>
+          <button type="button" class="pill-sm" data-preset="3">€6,000</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="vakLabel">8% Vakantiegeld (holiday allowance)</span>
+        <div class="vak-row" role="group">
+          <button type="button" class="mode-btn" data-vak="plus8" data-text="vakPlus8">+ 8% on top</button>
+          <button type="button" class="mode-btn" data-vak="incl8" data-text="vakIncl8">Incl. 8%</button>
+          <button type="button" class="mode-btn" data-vak="none" data-text="vakNone">0% None</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card breakdown-card">
+      <div class="chart-head">
+        <h2 class="chart-title" data-text="chartTitle">Box 1 Annual Split</h2>
+        <div class="legend" dir="ltr">
+          <span class="leg-item"><i class="swatch swatch-net"></i><span data-text="legendNet">Net</span></span>
+          <span class="leg-item"><i class="swatch swatch-tax"></i><span data-text="legendTax">Tax</span></span>
+          <span class="leg-item"><i class="swatch swatch-saved"></i><span data-text="legendSaved">Credits</span></span>
+        </div>
+      </div>
+
+      <div class="svg-wrap">
+        <svg id="bracketSvg" viewBox="0 0 640 76" role="img" aria-label="Box 1 gross to net split chart"></svg>
+      </div>
+      <div id="bracketSummary" class="muted num bracket-sub" dir="ltr"></div>
+
+      <dl class="ledger">
+        <div class="ledger-row">
+          <dt data-text="bdBaseGross">Base annual gross (12x)</dt>
+          <dd id="bdBaseGross" class="num" dir="ltr">€0.00</dd>
+        </div>
+        <div class="ledger-row">
+          <dt data-text="bdVakGross">8% Vakantiegeld gross</dt>
+          <dd id="bdVakGross" class="num" dir="ltr">€0.00</dd>
+        </div>
+        <div class="ledger-row">
+          <dt data-text="bdVakNet">Est. Vakantiegeld net</dt>
+          <dd id="bdVakNet" class="num warm-text" dir="ltr">€0.00</dd>
+        </div>
+        <div class="ledger-row ledger-total">
+          <dt data-text="bdTotalGross">Total annual gross</dt>
+          <dd id="bdTotalGross" class="num" dir="ltr">€0.00</dd>
+        </div>
+        <div class="ledger-row">
+          <dt data-text="bdBox1Tax">Box 1 tax (before credits)</dt>
+          <dd id="bdBox1Tax" class="num" dir="ltr">€0.00</dd>
+        </div>
+        <div class="ledger-row">
+          <dt data-text="bdAhk">Algemene heffingskorting</dt>
+          <dd id="bdAhk" class="num accent-text" dir="ltr">−€0.00</dd>
+        </div>
+        <div class="ledger-row">
+          <dt data-text="bdAk">Arbeidskorting</dt>
+          <dd id="bdAk" class="num accent-text" dir="ltr">−€0.00</dd>
+        </div>
+        <div class="ledger-row">
+          <dt data-text="bdTotalTax">Total income tax &amp; NI</dt>
+          <dd id="bdTotalTax" class="num warn-text" dir="ltr">−€0.00</dd>
+        </div>
+        <div class="ledger-row ledger-grand">
+          <dt data-text="bdTotalNet">Annual net take-home</dt>
+          <dd id="bdTotalNet" class="num accent-text" dir="ltr">€0.00</dd>
+        </div>
+      </dl>
+
+      <div class="action-row">
+        <button id="copySummary" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-text="copySummary">Copy summary</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <button id="share" type="button" data-text="share">Share</button>
+
+    <section class="help-section">
+      <h3 data-text="creditHeading">Loonheffingskorting (Tax Credits)</h3>
+      <div class="rule-list" role="group">
+        <button type="button" class="rule-btn" data-credit="on" data-text="creditOn">Applied (Main job — standard)</button>
+        <button type="button" class="rule-btn" data-credit="off" data-text="creditOff">Not applied (2nd job / no credits)</button>
+      </div>
+      <p data-text="creditNote"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; Official Constants</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=nl-bruto-netto&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+// (A)-class Netherlands-specific app: UI supports Dutch (nl) + English (en).
+// Unsupported primary browser languages fall back to English per webapp-kit/languages.md.
+const messages = {
+  "en": {
+    "name": "English",
+    "appTitle": "NL Bruto-Netto",
+    "regionBadge": "NL Only",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help & Rules",
+    "close": "Close",
+    "share": "Share",
+    "shareCopied": "Link copied.",
+    "shareFailed": "Unable to share or copy the link.",
+    "heroLabel": "Net monthly salary",
+    "perMonthSuffix": "/ mo",
+    "effBadge": "{year} · Eff. {eff}%",
+    "vakNetLabel": "Net Vakantiegeld (May)",
+    "vakTaxNote": "8% · ~{pct}% tax",
+    "vakNoneNote": "0% excluded",
+    "annualNetLabel": "Annual net total",
+    "marginalLabel": "Marginal rate",
+    "marginalNote": "incl. credit taper",
+    "periodLabel": "Input basis",
+    "periodMonthly": "Monthly gross",
+    "periodAnnual": "Annual gross",
+    "grossLabelMonthly": "Gross monthly salary (EUR)",
+    "grossLabelAnnual": "Gross annual salary (EUR)",
+    "vakLabel": "8% Vakantiegeld (holiday allowance)",
+    "vakPlus8": "+ 8% on top",
+    "vakIncl8": "Incl. 8%",
+    "vakNone": "0% None",
+    "yearLabel": "Tax year",
+    "chartTitle": "Box 1 Annual Split",
+    "legendNet": "Net take-home",
+    "legendTax": "Box 1 tax (net)",
+    "legendSaved": "Credits saved",
+    "bracketSummary": "B1 {b1} · B2 {b2} · B3 {b3}",
+    "bdBaseGross": "Base annual gross (12x)",
+    "bdVakGross": "8% Vakantiegeld gross",
+    "bdVakNet": "Est. Vakantiegeld net",
+    "bdTotalGross": "Total annual gross",
+    "bdBox1Tax": "Box 1 tax (before credits)",
+    "bdAhk": "Algemene heffingskorting",
+    "bdAk": "Arbeidskorting",
+    "bdTotalTax": "Total income tax & NI",
+    "bdTotalNet": "Annual net take-home",
+    "copySummary": "Copy summary",
+    "reset": "Reset",
+    "copied": "Summary copied to clipboard.",
+    "copyFallback": "Copy failed. Please select and copy from screen.",
+    "resetDone": "Inputs reset.",
+    "undo": "Undo",
+    "disclaimerShort": "Local estimate only (Netherlands Box 1, 2025–2026). Not official tax, legal, or financial advice; excludes employer pension, Zvw, and 30% ruling.",
+    "creditHeading": "Loonheffingskorting (Tax Credits)",
+    "creditOn": "Applied (Main job — standard)",
+    "creditOff": "Not applied (2nd job / no credits)",
+    "creditNote": "Applies Algemene Heffingskorting and Arbeidskorting. Turn off when estimating a second job where your primary employer already claims your tax credits.",
+    "regionHeading": "Applicable Region & Official Constants",
+    "regionNotice": "Built strictly for the Netherlands (NL) under Box 1 rules (under AOW state pension age). Uses official 2025 & 2026 Belastingdienst Box 1 brackets (2026: 35.75% up to €38,883 / 37.56% up to €78,426 / 49.50%; 2025: 35.82% / 37.48% / 49.50%), Algemene Heffingskorting, Arbeidskorting, and statutory 8% Vakantiegeld. For local estimation reference only — not official legal, tax, or financial advice.",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "moreApps": "More apps by TaiOne ↗",
+    "moreAppsAria": "More apps by TaiOne (opens in a new tab)",
+    "feedback": "Report issue / suggestion / wish",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "summaryTemplate": "NL Bruto-Netto ({year})\nGross: {grossTotal} ({vakMode})\nMonthly net: {monthlyNet} · Vakantiegeld net: {vakNet}\nAnnual net: {annualNet} (Eff. {eff}% · Marg. {marg}%)"
+  },
+  "nl": {
+    "name": "Nederlands",
+    "appTitle": "NL Bruto-Netto",
+    "regionBadge": "Alleen NL",
+    "language": "Taal",
+    "auto": "Automatisch",
+    "help": "Uitleg & Tarieven",
+    "close": "Sluiten",
+    "share": "Delen",
+    "shareCopied": "Link gekopieerd.",
+    "shareFailed": "Delen of kopiëren van de link is mislukt.",
+    "heroLabel": "Netto maandsalaris",
+    "perMonthSuffix": "/ mnd",
+    "effBadge": "{year} · Eff. {eff}%",
+    "vakNetLabel": "Netto vakantiegeld (mei)",
+    "vakTaxNote": "8% · ~{pct}% belasting",
+    "vakNoneNote": "0% uitgesloten",
+    "annualNetLabel": "Netto jaarsalaris",
+    "marginalLabel": "Marginaal tarief",
+    "marginalNote": "incl. afbouw kortingen",
+    "periodLabel": "Invoerbasis",
+    "periodMonthly": "Bruto per maand",
+    "periodAnnual": "Bruto per jaar",
+    "grossLabelMonthly": "Bruto maandsalaris (EUR)",
+    "grossLabelAnnual": "Bruto jaarsalaris (EUR)",
+    "vakLabel": "8% Vakantiegeld",
+    "vakPlus8": "+ 8% erbovenop",
+    "vakIncl8": "Incl. 8%",
+    "vakNone": "0% Geen",
+    "yearLabel": "Belastingjaar",
+    "chartTitle": "Box 1 Jaarverdeling",
+    "legendNet": "Netto salaris",
+    "legendTax": "Box 1 belasting (netto)",
+    "legendSaved": "Bespaard door kortingen",
+    "bracketSummary": "S1 {b1} · S2 {b2} · S3 {b3}",
+    "bdBaseGross": "Basis bruto per jaar (12x)",
+    "bdVakGross": "8% Vakantiegeld bruto",
+    "bdVakNet": "Geschat vakantiegeld netto",
+    "bdTotalGross": "Totaal bruto jaarsalaris",
+    "bdBox1Tax": "Box 1 belasting (vóór kortingen)",
+    "bdAhk": "Algemene heffingskorting",
+    "bdAk": "Arbeidskorting",
+    "bdTotalTax": "Totale inkomstenbelasting",
+    "bdTotalNet": "Netto jaarsalaris",
+    "copySummary": "Overzicht kopiëren",
+    "reset": "Herstellen",
+    "copied": "Overzicht gekopieerd.",
+    "copyFallback": "Kopiëren mislukt. Selecteer en kopieer de bedragen handmatig.",
+    "resetDone": "Invoer hersteld.",
+    "undo": "Ongedaan maken",
+    "disclaimerShort": "Alleen voor lokale indicatie (Nederland Box 1, 2025–2026). Geen officieel fiscaal, juridisch of financieel advies; exclusief pensioenpremie, Zvw en 30%-regeling.",
+    "creditHeading": "Loonheffingskorting",
+    "creditOn": "Toegepast (Hoofdbaan — standaard)",
+    "creditOff": "Niet toegepast (2e baan / zonder korting)",
+    "creditNote": "Past algemene heffingskorting en arbeidskorting toe. Zet uit bij een tweede baan als je hoofdwerkgever de loonheffingskorting al toepast.",
+    "regionHeading": "Toepassingsgebied & Officiële Bronnen",
+    "regionNotice": "Uitsluitend ontworpen voor Nederland (NL) op basis van Box 1 (jonger dan de AOW-leeftijd). Gebruikt officiële Belastingdienst-tarieven 2025 & 2026 (2026: 35,75% t/m €38.883 / 37,56% t/m €78.426 / 49,50%; 2025: 35,82% / 37,48% / 49,50%), algemene heffingskorting, arbeidskorting en 8% vakantiegeld. Alleen ter lokale indicatie — geen officieel fiscaal of juridisch advies.",
+    "pastTitle": "Versiegeschiedenis",
+    "pastCurrent": "Huidige versie",
+    "pastHint": "Open een vaste versie in een nieuw tabblad met aparte instellingen, of download het HTML-bestand. Je huidige app blijft ongewijzigd.",
+    "openPast": "Openen",
+    "savePast": "Downloaden",
+    "pastAll": "Alle versies tonen",
+    "pastLoading": "Laden…",
+    "pastEmpty": "Geen oudere versies beschikbaar.",
+    "pastUnavailable": "Maak verbinding met internet en open versiegeschiedenis opnieuw.",
+    "installApple": "Tik in Safari op Deel → Zet op beginscherm → Voeg toe.",
+    "installAndroid": "Open in Chrome het menu ⋮ en kies App installeren of Toevoegen aan startscherm.",
+    "download": "Offline HTML downloaden",
+    "browserUpdates": "Je browser controleert bij het openen van deze pagina op updates.",
+    "updates": "Tik op “Controleren op updates en installeren” om deze geïnstalleerde app bij te werken. De nieuwe versie wordt actief bij de volgende keer openen.",
+    "downloadHelp": "Sla de huidige versie op als offline HTML-bestand. Dit werkt de geïnstalleerde app niet bij. Download opnieuw voor een nieuwere versie.",
+    "fixedVersion": "Dit HTML-bestand werkt zichzelf nooit bij, ook niet online. Download opnieuw voor een nieuwere versie.",
+    "author": "TaiOne klinkt als Taiwan. Als deze kleine tools je dag iets makkelijker maken, hoop ik dat ze Taiwan iets dichter bij je hart brengen.",
+    "moreApps": "Meer apps van TaiOne ↗",
+    "moreAppsAria": "Meer apps van TaiOne (opent in nieuw tabblad)",
+    "feedback": "Probleem melden / suggestie / wens",
+    "checkUpdate": "Controleren op updates en installeren",
+    "checking": "Controleren…",
+    "latest": "Je hebt al de nieuwste versie.",
+    "updated": "Update opgeslagen. Wordt toegepast bij opnieuw openen.",
+    "updateFailed": "Update mislukt. Probeer opnieuw wanneer je online bent.",
+    "summaryTemplate": "NL Bruto-Netto ({year})\nBruto: {grossTotal} ({vakMode})\nNetto per maand: {monthlyNet} · Vakantiegeld netto: {vakNet}\nNetto per jaar: {annualNet} (Eff. {eff}% · Marg. {marg}%)"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base] = String(tag).toLowerCase().replaceAll('_', '-').split('-');
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Netherlands Box 1 Income Tax & Statutory Tax Credits (Under AOW State Pension Age)
+// Official Belastingdienst constants for 2025 and 2026.
+const TAX_YEARS = Object.freeze({
+  '2026': Object.freeze({
+    year: '2026',
+    brackets: Object.freeze([
+      Object.freeze({ upTo: 38883, rate: 0.3575 }),
+      Object.freeze({ upTo: 78426, rate: 0.3756 }),
+      Object.freeze({ upTo: Infinity, rate: 0.4950 })
+    ]),
+    ahk: Object.freeze({ max: 3115, start: 29736, end: 78426, taper: 0.06398 }),
+    ak: Object.freeze({
+      t1: 11965, r1: 0.08324,
+      t2: 25845, base2: 996, r2: 0.31009,
+      t3: 45592, base3: 5300, r3: 0.01950, max: 5685,
+      t4: 132920, taper: 0.06510
+    })
+  }),
+  '2025': Object.freeze({
+    year: '2025',
+    brackets: Object.freeze([
+      Object.freeze({ upTo: 38441, rate: 0.3582 }),
+      Object.freeze({ upTo: 76817, rate: 0.3748 }),
+      Object.freeze({ upTo: Infinity, rate: 0.4950 })
+    ]),
+    ahk: Object.freeze({ max: 3068, start: 28406, end: 76817, taper: 0.06337 }),
+    ak: Object.freeze({
+      t1: 12169, r1: 0.08053,
+      t2: 26288, base2: 980, r2: 0.30030,
+      t3: 43071, base3: 5220, r3: 0.02258, max: 5599,
+      t4: 129078, taper: 0.06510
+    })
+  })
+});
+
+const VAKANTIEGELD_RATE = 0.08;
+
+function clamp(value, min, max, fallback) {
+  const num = Number(value);
+  if (!Number.isFinite(num)) return fallback;
+  return Math.min(max, Math.max(min, num));
+}
+
+function normalizeConfig(raw = {}) {
+  const period = raw.period === 'annual' ? 'annual' : 'monthly';
+  const defaultGross = period === 'annual' ? 48000 : 4000;
+  const maxGross = period === 'annual' ? 1000000 : 100000;
+  const grossInput = Math.round(clamp(raw.grossInput, 0, maxGross, defaultGross) * 100) / 100;
+  const vakMode = raw.vakMode === 'incl8' || raw.vakMode === 'none' ? raw.vakMode : 'plus8';
+  const taxYear = raw.taxYear === '2025' ? '2025' : '2026';
+  const taxCredit = raw.taxCredit !== false;
+  return { period, grossInput, vakMode, taxYear, taxCredit };
+}
+
+function computeAHK(income, taxYear = '2026') {
+  const y = TAX_YEARS[taxYear] || TAX_YEARS['2026'];
+  const { max, start, end, taper } = y.ahk;
+  if (income <= 0) return max;
+  if (income <= start) return max;
+  if (income >= end) return 0;
+  return Math.max(0, max - taper * (income - start));
+}
+
+function computeAK(income, taxYear = '2026') {
+  const y = TAX_YEARS[taxYear] || TAX_YEARS['2026'];
+  const ak = y.ak;
+  if (income <= 0) return 0;
+  if (income <= ak.t1) return ak.r1 * income;
+  if (income <= ak.t2) return ak.base2 + ak.r2 * (income - ak.t1);
+  if (income <= ak.t3) return Math.min(ak.max, ak.base3 + ak.r3 * (income - ak.t2));
+  if (income <= ak.t4) return Math.max(0, ak.max - ak.taper * (income - ak.t3));
+  return 0;
+}
+
+function evaluateAnnualTax(incomeInput, taxYear = '2026', taxCredit = true) {
+  const income = Math.max(0, Number(incomeInput) || 0);
+  const y = TAX_YEARS[taxYear] || TAX_YEARS['2026'];
+  const [b1, b2, b3] = y.brackets;
+
+  const slice1 = Math.min(income, b1.upTo);
+  const slice2 = Math.max(0, Math.min(income, b2.upTo) - b1.upTo);
+  const slice3 = Math.max(0, income - b2.upTo);
+
+  const b1Tax = slice1 * b1.rate;
+  const b2Tax = slice2 * b2.rate;
+  const b3Tax = slice3 * b3.rate;
+  const grossBox1Tax = b1Tax + b2Tax + b3Tax;
+
+  const rawAhk = taxCredit ? computeAHK(income, y.year) : 0;
+  const rawAk = taxCredit ? computeAK(income, y.year) : 0;
+  const totalRawCredits = rawAhk + rawAk;
+
+  // Tax credits reduce Box 1 tax down to €0 (non-refundable standard cap).
+  const appliedCredits = Math.min(grossBox1Tax, totalRawCredits);
+  const creditRatio = totalRawCredits > 0 ? appliedCredits / totalRawCredits : 0;
+  const ahk = rawAhk * creditRatio;
+  const ak = rawAk * creditRatio;
+
+  const netTax = Math.max(0, grossBox1Tax - appliedCredits);
+  const netAnnual = Math.max(0, income - netTax);
+
+  return {
+    taxYear: y.year,
+    income,
+    slices: [slice1, slice2, slice3],
+    bracketTaxes: [b1Tax, b2Tax, b3Tax],
+    grossBox1Tax,
+    rawAhk,
+    rawAk,
+    ahk,
+    ak,
+    totalCredits: appliedCredits,
+    netTax,
+    netAnnual
+  };
+}
+
+function computeMarginalRate(income, taxYear = '2026', taxCredit = true) {
+  if (income < 0) return 0;
+  const base = evaluateAnnualTax(income, taxYear, taxCredit);
+  const next = evaluateAnnualTax(income + 1, taxYear, taxCredit);
+  return Math.max(0, Math.min(1, next.netTax - base.netTax));
+}
+
+function calculateNetSalary(rawConfig = {}) {
+  const config = normalizeConfig(rawConfig);
+  const annualInput = config.period === 'monthly' ? config.grossInput * 12 : config.grossInput;
+
+  let baseAnnualGross = annualInput;
+  let vakGross = 0;
+  let totalAnnualGross = annualInput;
+
+  if (config.vakMode === 'plus8') {
+    baseAnnualGross = annualInput;
+    vakGross = baseAnnualGross * VAKANTIEGELD_RATE;
+    totalAnnualGross = baseAnnualGross + vakGross;
+  } else if (config.vakMode === 'incl8') {
+    totalAnnualGross = annualInput;
+    baseAnnualGross = totalAnnualGross / (1 + VAKANTIEGELD_RATE);
+    vakGross = totalAnnualGross - baseAnnualGross;
+  }
+
+  const baseEval = evaluateAnnualTax(baseAnnualGross, config.taxYear, config.taxCredit);
+  const totalEval = evaluateAnnualTax(totalAnnualGross, config.taxYear, config.taxCredit);
+
+  const monthlyGross = baseAnnualGross / 12;
+  const monthlyNet = baseEval.netAnnual / 12;
+  const vakNet = Math.max(0, totalEval.netAnnual - baseEval.netAnnual);
+  const vakTax = Math.max(0, vakGross - vakNet);
+  const vakMarginalPct = vakGross > 0 ? (vakTax / vakGross) * 100 : 0;
+  const effectiveTaxPct = totalAnnualGross > 0 ? (totalEval.netTax / totalAnnualGross) * 100 : 0;
+  const marginalPct = computeMarginalRate(totalAnnualGross, config.taxYear, config.taxCredit) * 100;
+
+  return {
+    config,
+    constants: TAX_YEARS[config.taxYear],
+    baseAnnualGross,
+    vakGross,
+    totalAnnualGross,
+    monthlyGross,
+    monthlyNet,
+    vakNet,
+    vakTax,
+    vakMarginalPct,
+    effectiveTaxPct,
+    marginalPct,
+    totalEval
+  };
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = {
+    TAX_YEARS,
+    VAKANTIEGELD_RATE,
+    normalizeConfig,
+    computeAHK,
+    computeAK,
+    evaluateAnnualTax,
+    computeMarginalRate,
+    calculateNetSalary
+  };
+}
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const storageKey = 'nl-bruto-netto.language';
+const stateKey = 'nl-bruto-netto.state.v1';
+const language = el('language');
+const dialog = document.querySelector('dialog');
+const toast = el('toast');
+const toastText = el('toastText');
+const undoBtn = el('undoBtn');
+
+const DEFAULT_STATE = Object.freeze({
+  period: 'monthly',
+  grossInput: 4000,
+  vakMode: 'plus8',
+  taxYear: '2026',
+  taxCredit: true
+});
+
+const PRESETS = Object.freeze({
+  monthly: [2500, 3500, 4500, 6000],
+  annual: [35000, 50000, 65000, 90000]
+});
+
+let state = loadState();
+let lastUndoSnapshot = null;
+let toastTimer = 0;
+
+function showToast(message, options = {}) {
+  if (!toast || !toastText) return;
+  const durationMs = options.durationMs ?? 1800;
+  clearTimeout(toastTimer);
+  toastText.textContent = String(message ?? '');
+  if (options.canUndo && undoBtn) {
+    undoBtn.hidden = false;
+    toast.classList.add('has-action');
+  } else if (undoBtn) {
+    undoBtn.hidden = true;
+    toast.classList.remove('has-action');
+  }
+  if (typeof toast.showPopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('show', 'has-action');
+    if (undoBtn) undoBtn.hidden = true;
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+  }, durationMs);
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem('archive:nl-bruto-netto:v001:' + stateKey);
+    if (!raw) return normalizeConfig(DEFAULT_STATE);
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return normalizeConfig(DEFAULT_STATE);
+    return normalizeConfig(parsed);
+  } catch {
+    return normalizeConfig(DEFAULT_STATE);
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem('archive:nl-bruto-netto:v001:' + stateKey, JSON.stringify({ ...state, schemaVersion: 1 }));
+  } catch {
+    // Ignore storage quota or private mode restrictions cleanly.
+  }
+}
+
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem('archive:nl-bruto-netto:v001:' + storageKey)); } catch {}
+el('version').textContent = RELEASE;
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+function currentLang() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function formatEur(amount, decimals = 2) {
+  const locale = currentLang() === 'nl' ? 'nl-NL' : 'en-IE';
+  return new Intl.NumberFormat(locale, {
+    style: 'currency',
+    currency: 'EUR',
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals
+  }).format(amount);
+}
+
+function formatEurWhole(amount) {
+  return formatEur(Math.round(amount), 0);
+}
+
+function translate() {
+  const code = currentLang();
+  const t = messages[code];
+  document.documentElement.lang = code;
+  document.documentElement.dir = 'ltr';
+  document.title = t.appTitle;
+  el('appTitle').textContent = t.appTitle;
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  for (const id of ['language', 'help', 'close']) {
+    const node = el(id);
+    if (node) node.setAttribute('aria-label', t[id]);
+  }
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (Object.hasOwn(t, key)) node.textContent = t[key];
+  }
+  const moreApps = el('moreApps');
+  if (moreApps) moreApps.setAttribute('aria-label', t.moreAppsAria);
+  const fb = el('feedback');
+  if (fb) {
+    const ver = typeof RELEASE === 'string' ? RELEASE : '';
+    const params = new URLSearchParams({ app: 'nl-bruto-netto', v: ver, lang: code });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+  render();
+}
+
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem('archive:nl-bruto-netto:v001:' + storageKey, choice);
+    else localStorage.removeItem('archive:nl-bruto-netto:v001:' + storageKey);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  translate();
+};
+
+window.addEventListener('languagechange', () => { if (!choice) translate(); });
+el('help').onclick = () => dialog.showModal();
+
+const shareBtn = el('share');
+if (shareBtn) {
+  shareBtn.onclick = async () => {
+    const t = messages[currentLang()];
+    const url = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';
+    const title = document.title;
+    const summary = url ? `${title} — ${url}` : title;
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share(url ? { title, text: title, url } : { title, text: title });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        await navigator.clipboard.writeText(summary);
+        showToast(t.shareCopied);
+        return;
+      } catch {}
+    }
+    try {
+      const area = document.createElement('textarea');
+      area.value = summary;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.append(area);
+      area.select();
+      const ok = document.execCommand('copy');
+      area.remove();
+      showToast(ok ? t.shareCopied : t.shareFailed);
+    } catch {
+      showToast(t.shareFailed);
+    }
+  };
+}
+
+function svgEl(tag, attrs = {}, text = '') {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+  if (text) node.textContent = text;
+  return node;
+}
+
+function renderChart(res) {
+  const svg = el('bracketSvg');
+  if (!svg) return;
+  const W = 640;
+  const barX = 12;
+  const barW = W - 24;
+  const barY = 18;
+  const barH = 26;
+
+  const gross = res.totalAnnualGross;
+  const net = res.totalEval.netAnnual;
+  const netTax = res.totalEval.netTax;
+  const credits = res.totalEval.totalCredits;
+  const totalPool = gross > 0 ? gross : 1;
+
+  const netPct = (net / totalPool) * 100;
+  const taxPct = (netTax / totalPool) * 100;
+  const savedPct = Math.max(0, 100 - netPct - taxPct);
+
+  const wNet = (net / totalPool) * barW;
+  const wTax = (netTax / totalPool) * barW;
+  const wSaved = Math.max(0, barW - wNet - wTax);
+
+  const nodes = [];
+  nodes.push(svgEl('rect', {
+    x: barX, y: barY, width: barW, height: barH, rx: 6,
+    fill: '#e2e0d5'
+  }));
+
+  if (gross > 0) {
+    if (wNet > 0.5) {
+      nodes.push(svgEl('rect', {
+        x: barX, y: barY, width: wNet, height: barH, rx: 6,
+        fill: '#2f5746'
+      }));
+    }
+    if (wTax > 0.5) {
+      nodes.push(svgEl('rect', {
+        x: barX + wNet, y: barY, width: wTax, height: barH, rx: 0,
+        fill: '#c56542'
+      }));
+    }
+    if (wSaved > 0.5) {
+      nodes.push(svgEl('rect', {
+        x: barX + wNet + wTax, y: barY, width: wSaved, height: barH, rx: 4,
+        fill: '#d6c38d'
+      }));
+    }
+  }
+
+  nodes.push(svgEl('text', {
+    x: barX, y: 62, fill: '#252f28', 'font-size': 12, 'font-weight': 700
+  }, netPct.toFixed(1) + '%'));
+
+  if (taxPct > 0.1) {
+    nodes.push(svgEl('text', {
+      x: barX + Math.min(barW - 60, wNet + wTax / 2), y: 62,
+      'text-anchor': 'middle', fill: '#a63429', 'font-size': 12, 'font-weight': 600
+    }, taxPct.toFixed(1) + '%'));
+  }
+
+  if (savedPct > 0.5) {
+    nodes.push(svgEl('text', {
+      x: barX + barW, y: 62, 'text-anchor': 'end',
+      fill: '#756125', 'font-size': 12, 'font-weight': 600
+    }, '+' + savedPct.toFixed(1) + '%'));
+  }
+
+  svg.replaceChildren(...nodes);
+}
+
+function render() {
+  const code = currentLang();
+  const t = messages[code];
+  const res = calculateNetSalary(state);
+  state = res.config;
+
+  // Hero card
+  el('effBadge').textContent = t.effBadge
+    .replace('{year}', state.taxYear)
+    .replace('{eff}', res.effectiveTaxPct.toFixed(1));
+  el('monthlyNet').textContent = formatEur(res.monthlyNet);
+  el('vakNet').textContent = formatEur(res.vakNet);
+  el('vakNote').textContent = state.vakMode === 'none'
+    ? t.vakNoneNote
+    : t.vakTaxNote.replace('{pct}', res.vakMarginalPct.toFixed(1));
+  el('annualNet').textContent = formatEur(res.totalEval.netAnnual);
+  el('annualGrossSub').textContent = formatEurWhole(res.totalAnnualGross);
+  el('marginalRate').textContent = res.marginalPct.toFixed(2) + '%';
+
+  // Period, year, vakMode, credit active states
+  for (const btn of document.querySelectorAll('[data-period]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.period === state.period));
+  }
+  for (const btn of document.querySelectorAll('[data-year]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.year === state.taxYear));
+  }
+  for (const btn of document.querySelectorAll('[data-vak]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.vak === state.vakMode));
+  }
+  for (const btn of document.querySelectorAll('[data-credit]')) {
+    btn.setAttribute('aria-pressed', String((btn.dataset.credit === 'on') === state.taxCredit));
+  }
+
+  // Gross label, stepper, slider & presets
+  el('grossLabel').textContent = state.period === 'monthly' ? t.grossLabelMonthly : t.grossLabelAnnual;
+  const step = state.period === 'monthly' ? 100 : 1000;
+  el('grossDown').textContent = '−' + step;
+  el('grossDown').setAttribute('aria-label', '-' + step);
+  el('grossUp').textContent = '+' + step;
+  el('grossUp').setAttribute('aria-label', '+' + step);
+
+  const grossInput = el('grossInput');
+  if (document.activeElement !== grossInput) grossInput.value = String(state.grossInput);
+
+  const range = el('grossRange');
+  range.min = state.period === 'monthly' ? '1500' : '18000';
+  range.max = state.period === 'monthly' ? '12000' : '150000';
+  range.step = state.period === 'monthly' ? '50' : '500';
+  range.value = String(Math.min(Number(range.max), Math.max(Number(range.min), state.grossInput)));
+
+  const presetValues = PRESETS[state.period];
+  for (const btn of document.querySelectorAll('[data-preset]')) {
+    const val = presetValues[Number(btn.dataset.preset)];
+    btn.textContent = formatEurWhole(val);
+    btn.setAttribute('aria-pressed', String(Math.abs(state.grossInput - val) < 0.01));
+  }
+
+  // Chart & ledger
+  renderChart(res);
+  const b = res.totalEval.bracketTaxes;
+  el('bracketSummary').textContent = t.bracketSummary
+    .replace('{b1}', formatEurWhole(b[0]))
+    .replace('{b2}', formatEurWhole(b[1]))
+    .replace('{b3}', formatEurWhole(b[2]));
+
+  el('bdBaseGross').textContent = formatEur(res.baseAnnualGross);
+  el('bdVakGross').textContent = formatEur(res.vakGross);
+  el('bdVakNet').textContent = formatEur(res.vakNet);
+  el('bdTotalGross').textContent = formatEur(res.totalAnnualGross);
+  el('bdBox1Tax').textContent = formatEur(res.totalEval.grossBox1Tax);
+  el('bdAhk').textContent = '−' + formatEur(res.totalEval.ahk);
+  el('bdAk').textContent = '−' + formatEur(res.totalEval.ak);
+  el('bdTotalTax').textContent = '−' + formatEur(res.totalEval.netTax);
+  el('bdTotalNet').textContent = formatEur(res.totalEval.netAnnual);
+}
+
+// Event wiring
+for (const btn of document.querySelectorAll('[data-period]')) {
+  btn.onclick = () => {
+    const nextPeriod = btn.dataset.period;
+    if (nextPeriod === state.period) return;
+    const converted = nextPeriod === 'annual'
+      ? Math.round(state.grossInput * 12)
+      : Math.round(state.grossInput / 12);
+    state = normalizeConfig({ ...state, period: nextPeriod, grossInput: converted });
+    saveState();
+    render();
+  };
+}
+
+for (const btn of document.querySelectorAll('[data-year]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, taxYear: btn.dataset.year });
+    saveState();
+    render();
+  };
+}
+
+for (const btn of document.querySelectorAll('[data-vak]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, vakMode: btn.dataset.vak });
+    saveState();
+    render();
+  };
+}
+
+for (const btn of document.querySelectorAll('[data-credit]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, taxCredit: btn.dataset.credit === 'on' });
+    saveState();
+    render();
+  };
+}
+
+for (const btn of document.querySelectorAll('[data-preset]')) {
+  btn.onclick = () => {
+    const val = PRESETS[state.period][Number(btn.dataset.preset)];
+    state = normalizeConfig({ ...state, grossInput: val });
+    saveState();
+    render();
+  };
+}
+
+function updateGross(next) {
+  state = normalizeConfig({ ...state, grossInput: next });
+  saveState();
+  render();
+}
+
+el('grossDown').onclick = () => {
+  const step = state.period === 'monthly' ? 100 : 1000;
+  updateGross(Math.max(0, state.grossInput - step));
+};
+
+el('grossUp').onclick = () => {
+  const step = state.period === 'monthly' ? 100 : 1000;
+  updateGross(state.grossInput + step);
+};
+
+el('grossInput').oninput = () => {
+  const v = Number(el('grossInput').value);
+  if (Number.isFinite(v) && v >= 0) updateGross(v);
+};
+
+el('grossInput').onblur = () => {
+  el('grossInput').value = String(state.grossInput);
+};
+
+el('grossRange').oninput = () => {
+  updateGross(Number(el('grossRange').value));
+};
+
+el('copySummary').onclick = async () => {
+  const t = messages[currentLang()];
+  const res = calculateNetSalary(state);
+  const vakLabel = state.vakMode === 'plus8' ? t.vakPlus8
+    : state.vakMode === 'incl8' ? t.vakIncl8 : t.vakNone;
+  const text = t.summaryTemplate
+    .replace('{year}', state.taxYear)
+    .replace('{grossTotal}', formatEur(res.totalAnnualGross))
+    .replace('{vakMode}', vakLabel)
+    .replace('{monthlyNet}', formatEur(res.monthlyNet))
+    .replace('{vakNet}', formatEur(res.vakNet))
+    .replace('{annualNet}', formatEur(res.totalEval.netAnnual))
+    .replace('{eff}', res.effectiveTaxPct.toFixed(1))
+    .replace('{marg}', res.marginalPct.toFixed(2));
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      await navigator.clipboard.writeText(text);
+      showToast(t.copied);
+    } else {
+      showToast(t.copyFallback);
+    }
+  } catch {
+    showToast(t.copyFallback);
+  }
+};
+
+el('resetBtn').onclick = () => {
+  lastUndoSnapshot = { ...state };
+  state = normalizeConfig(DEFAULT_STATE);
+  saveState();
+  render();
+  showToast(messages[currentLang()].resetDone, { durationMs: 4200, canUndo: true });
+};
+
+undoBtn.onclick = () => {
+  if (!lastUndoSnapshot) return;
+  state = normalizeConfig(lastUndoSnapshot);
+  lastUndoSnapshot = null;
+  saveState();
+  render();
+  clearTimeout(toastTimer);
+  toast.classList.remove('show', 'has-action');
+  undoBtn.hidden = true;
+  if (typeof toast.hidePopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+  }
+};
+
+// Global keyboard shortcut '?' to open Help when not typing in an input
+document.addEventListener('keydown', event => {
+  if (event.key === '?' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (!dialog.open) {
+      event.preventDefault();
+      dialog.showModal();
+    }
+  }
+});
+
+// Global error boundary fallback
+window.addEventListener('error', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+window.addEventListener('unhandledrejection', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+
+translate();
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'nl-bruto-netto-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = (messages[document.documentElement.lang] || messages.en).download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown', event => {
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey === event.metaKey || event.key.toLowerCase() !== 's') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>
