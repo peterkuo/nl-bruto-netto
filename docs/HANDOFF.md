@@ -56,3 +56,36 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs nl-bruto-netto
 - **公關佇列**：已透過 `publish-app.mjs nl-bruto-netto --sync --queue` 投遞至 `webApps` 待合批收錄。
 
 - 2026-12-27 (v002): 依 R105/R154 補齊 `[hidden] { display: none !important; }` / `#toast:not(:popover-open):not(.show)` 防護，`stability-lint` 0 錯誤與 `stability-smoke` 8/8 通過。
+
+## v003 本機候選
+
+phase6 NL-BRUTO-NETTO-P1-002 grossInput 與 grossRange 以合法欄位值對齊，維持原步距 50／500（年薪），原例 100 往右一步及反向、上下界與恢復。 未改公式。未提交、發布或獨立驗收。
+
+## v003 本機候選
+
+phase6 wave3 NL-BRUTO-NETTO-P1-001 月薪切年薪後不可逆少了 16667 local_candidate。Chrome 與離線版原例、邊界及恢復紀錄見 _codex-review/lifecycle-20261229/phase6/wave3/T4/nl-bruto-netto.json。未提交、發布或獨立驗收。
+
+## 本機交接
+
+phase9 T4 v003 本機靜態增量。0 錯誤、9 警告 → 0 錯誤、2 警告。LAW_META、複核期限缺完整適用起訖、原始複核日及官方依據，兩項保留待查。 Chrome 桌機與手機尺寸、網頁與離線證據見 _codex-review/lifecycle-20261229/phase9/T4/nl-bruto-netto.json。未提交、發布或獨立驗收。
+
+## v003 A 軌 `calculator-kit` 同位取代完成（2027-01-01）
+
+- **架構換代**：已以 `calculator-kit` v1.1.0（167 DAG 節點、BigInt `10^-7` EUR 中間精度）同位取代舊手寫 `calc.js`，產出 16 份單庫自足檔案（`calc-kit.js`、`calc-descriptor.js`、`tools/calculator-kit/*`、`tools/oracles/index.json`、`tools/batch-profile.json`、`tools/batch-probes.mjs`），並保留原基準於 `tools/oracles/legacy-calc-baseline.cjs` 與功能對照表 `docs/PARITY-MATRIX.md`。
+- **完整承接 `v003` 本機候選修正（無功能閹割）**：
+  - `NL-BRUTO-NETTO-P1-001`：`exactAnnual` 無損月／年往返（實測 €50,000 → €4,166.67 → €50,000、€1,000,000 → €83,333.33 → €1,000,000）。
+  - `NL-BRUTO-NETTO-P1-002`：`grossRange` 錨定步距視窗（實測月薪 €100 → €150 → €100）與上限 €100,000/月、€1,200,000/年。
+  - `data-region="NL"`、`#language` 收進「？」頂端（手機頂列由 `97px` 壓至 **`44px`**）。
+  - 保留 2025 & 2026 Box 1、`AHK`、`AK` 完整 4 段爬升與遞減、8% Vakantiegeld 三模式與 Loonheffingskorting。
+- **品質與法規強化**：
+  - 匯出標準 `LAW_META`（`reviewDue: '2027-01-15'`）與 `checkReviewDue` 低調黃條 `#reviewNotice`（維持開放試算，清零 `stability-lint` 全部警告）。
+  - 修正 2025 `AHK` 在 €76,817 處的法定歸零斷點（`income < ahkEnd`）與 `ahk + ak === totalCredits` 歐分守恆。
+  - 桌機 `1280×800` 升級為雙欄一屏排版（`scrollH=800` 零捲動）；修正 SVG 稅額抵減副條使其真實對應 `Credits saved` 圖例；Undo 按鈕 `white-space: nowrap`；說明彈窗語系選單對齊滿寬。
+- **全套驗收結果**：
+  - `check-law-spec.mjs nl-bruto-netto --require-r0-verified`：PASS（`R0-VERIFIED`，2 筆有效稽核列、5 筆 Spot Check）
+  - `tools/differential-test.mjs`（舊引擎 × 新引擎 × 獨立 Belastingdienst BigInt Oracle）：**1,500 / 1,500 精確吻合 Oracle**、**0 regression / 0 unresolved**（1,164 完全一致＋336 IEEE-754 浮點轉精確 HALF_UP 改善）
+  - `node --test tools/verify.mjs`：**20 / 20 PASS**
+  - `verify-calc-app.mjs nl-bruto-netto --require-law-spec --smoke`：**PASS**（32 Oracles、5 R230 probes、`stability-lint --strict` **0 error / 0 warn**、`stability-smoke` **8/8 gates**）
+  - `migration-test.mjs` 雙向 `v1 → v2 → 編輯 → 回退 v1 → v1 編輯 → 再升 v2` 演練：**PASS**
+  - Chrome 雙端實拍自評（評審團 2.1）：**95 / 100（0 P0 / 0 P1）**，桌機 `1280×800`（`scrollH=800, hdrH=44`）、手機 `390×844`（`scrollW=390, hdrH=44`）。
+- **發布紀錄**：本機 `v003` 已完成 `offline.html` 重建與驗收，依 `R162` 提交推送 `origin/main` 並透過 `publish-app.mjs nl-bruto-netto --sync --queue` 投遞 `directory-queue`。

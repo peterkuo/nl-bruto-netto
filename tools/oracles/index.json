@@ -1,0 +1,1413 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "nl-bruto-netto",
+  "cases": [
+    {
+      "id": "NL-2026-SPOT-1-BRACKET1-TOP",
+      "kind": "boundary",
+      "origin": "official-example",
+      "ruleVersion": "nl-box1-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1",
+        "LAW-SPEC-Case-1"
+      ],
+      "input": {
+        "period": "annual",
+        "grossInput": "38883.00",
+        "vakMode": "none",
+        "taxCredit": true,
+        "exactAnnual": "0.00"
+      },
+      "expected": {
+        "baseAnnualGrossEur": "3888300",
+        "vakGrossEur": "0",
+        "totalAnnualGrossEur": "3888300",
+        "monthlyNetEur": "275553",
+        "vakNetEur": "0",
+        "vakMarginalBps": "0",
+        "effectiveTaxBps": "1496",
+        "marginalRateBps": "4201",
+        "grossBox1TaxEur": "1390067",
+        "ahkEur": "252977",
+        "akEur": "555425",
+        "totalCreditsEur": "808402",
+        "netTaxEur": "581666",
+        "netAnnualEur": "3306634"
+      },
+      "derivation": [
+        "38883 * 35.75% = 13900.6725 EUR -> round half-up = 13900.67 EUR (1390067 cents)."
+      ]
+    },
+    {
+      "id": "NL-2026-SPOT-2-BRACKET2-TOP",
+      "kind": "boundary",
+      "origin": "official-example",
+      "ruleVersion": "nl-box1-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1",
+        "S2",
+        "LAW-SPEC-Case-2"
+      ],
+      "input": {
+        "period": "annual",
+        "grossInput": "78426.00",
+        "vakMode": "none",
+        "taxCredit": true,
+        "exactAnnual": "0.00"
+      },
+      "expected": {
+        "baseAnnualGrossEur": "7842600",
+        "vakGrossEur": "0",
+        "totalAnnualGrossEur": "7842600",
+        "monthlyNetEur": "443504",
+        "vakNetEur": "0",
+        "vakMarginalBps": "0",
+        "effectiveTaxBps": "3214",
+        "marginalRateBps": "5601",
+        "grossBox1TaxEur": "2875302",
+        "ahkEur": "0",
+        "akEur": "354751",
+        "totalCreditsEur": "354751",
+        "netTaxEur": "2520552",
+        "netAnnualEur": "5322048"
+      },
+      "derivation": [
+        "38883*0.3575 + 39543*0.3756 = 28753.0233 -> 28753.02 EUR; at AHK phase-out end 78426 -> AHK = 0.00 EUR."
+      ]
+    },
+    {
+      "id": "NL-2026-SPOT-3-100K",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "nl-box1-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1",
+        "S2",
+        "LAW-SPEC-Case-3"
+      ],
+      "input": {
+        "period": "annual",
+        "grossInput": "100000.00",
+        "vakMode": "none",
+        "taxCredit": true,
+        "exactAnnual": "0.00"
+      },
+      "expected": {
+        "baseAnnualGrossEur": "10000000",
+        "vakGrossEur": "0",
+        "totalAnnualGrossEur": "10000000",
+        "monthlyNetEur": "522591",
+        "vakNetEur": "0",
+        "vakMarginalBps": "0",
+        "effectiveTaxBps": "3729",
+        "marginalRateBps": "5601",
+        "grossBox1TaxEur": "3943215",
+        "ahkEur": "0",
+        "akEur": "214304",
+        "totalCreditsEur": "214304",
+        "netTaxEur": "3728911",
+        "netAnnualEur": "6271089"
+      },
+      "derivation": [
+        "Box1=28753.0233+21574*0.495=39432.1533; AK=5685-0.0651*54408=2143.0392; netTax=37289.11; net=62710.89."
+      ]
+    },
+    {
+      "id": "NL-2026-SPOT-4-140K",
+      "kind": "boundary",
+      "origin": "official-example",
+      "ruleVersion": "nl-box1-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1",
+        "S2",
+        "LAW-SPEC-Case-4"
+      ],
+      "input": {
+        "period": "annual",
+        "grossInput": "140000.00",
+        "vakMode": "none",
+        "taxCredit": true,
+        "exactAnnual": "0.00"
+      },
+      "expected": {
+        "baseAnnualGrossEur": "14000000",
+        "vakGrossEur": "0",
+        "totalAnnualGrossEur": "14000000",
+        "monthlyNetEur": "673065",
+        "vakNetEur": "0",
+        "vakMarginalBps": "0",
+        "effectiveTaxBps": "4231",
+        "marginalRateBps": "4950",
+        "grossBox1TaxEur": "5923215",
+        "ahkEur": "0",
+        "akEur": "0",
+        "totalCreditsEur": "0",
+        "netTaxEur": "5923215",
+        "netAnnualEur": "8076785"
+      },
+      "derivation": [
+        "Above AK phase-out 132920 -> AHK=0, AK=0; netTax=28753.0233+61574*0.495=59232.15; net=80767.85; marg=49.50%."
+      ]
+    },
+    {
+      "id": "NL-2026-SPOT-5-AK-PEAK-45592",
+      "kind": "boundary",
+      "origin": "official-example",
+      "ruleVersion": "nl-box1-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1",
+        "S2",
+        "LAW-SPEC-Case-5"
+      ],
+      "input": {
+        "period": "annual",
+        "grossInput": "45592.00",
+        "vakMode": "none",
+        "taxCredit": true,
+        "exactAnnual": "0.00"
+      },
+      "expected": {
+        "baseAnnualGrossEur": "4559200",
+        "vakGrossEur": "0",
+        "totalAnnualGrossEur": "4559200",
+        "monthlyNetEur": "307975",
+        "vakNetEur": "0",
+        "vakMarginalBps": "0",
+        "effectiveTaxBps": "1894",
+        "marginalRateBps": "5047",
+        "grossBox1TaxEur": "1642057",
+        "ahkEur": "210053",
+        "akEur": "568500",
+        "totalCreditsEur": "778553",
+        "netTaxEur": "863504",
+        "netAnnualEur": "3695696"
+      },
+      "derivation": [
+        "Box1=13900.6725+6709*0.3756=16420.5729; AHK=3115-0.06398*15856=2100.53312; AK=5685.00; netTax=8635.04; net=36956.96."
+      ]
+    },
+    {
+      "id": "NL-2026-ZERO-INCOME",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "nl-box1-2026",
+      "evaluationDate": "2026-01-01",
+      "sourceRefs": [
+        "S1",
+        "S2"
+      ],
+      "input": {
+        "period": "annual",
+        "grossInput": "0.00",
+        "vakMode": "plus8",
+        "taxCredit": true,
+        "exactAnnual": "0.00"
+      },
+      "expected": {
+        "baseAnnualGrossEur": "0",
+        "vakGrossEur": "0",
+        "totalAnnualGrossEur": "0",
+        "monthlyNetEur": "0",
+        "vakNetEur": "0",
+        "vakMarginalBps": "0",
+        "effectiveTaxBps": "0",
+        "marginalRateBps": "0",
+        "grossBox1TaxEur": "0",
+        "ahkEur": "0",
+        "akEur": "0",
+        "totalCreditsEur": "0",
+        "netTaxEur": "0",
+        "netAnnualEur": "0"
+      },
+      "derivation": [
+        "Zero income yields zero tax, zero applied credits, zero net payout."
+      ]
+    },
+    {
+      "id": "NL-2026-LOW-INCOME-CREDIT-CAP",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "nl-box1-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1",
+        "S2"
+      ],
+      "input": {
+        "period": "annual",
+        "grossInput": "10000.00",
+        "vakMode": "none",
+        "taxCredit": true,
+        "exactAnnual": "0.00"
+      },
+      "expected": {
+        "baseAnnualGrossEur": "1000000",
+        "vakGrossEur": "0",
+        "totalAnnualGrossEur": "1000000",
+        "monthlyNetEur": "83333",
+        "vakNetEur": "0",
+        "vakMarginalBps": "0",
+        "effectiveTaxBps": "0",
+        "marginalRateBps": "0",
+        "grossBox1TaxEur": "357500",
+        "ahkEur": "282113",
+        "akEur": "75387",
+        "totalCreditsEur": "357500",
+        "netTaxEur": "0",
+        "netAnnualEur": "1000000"
+      },
+      "derivation": [
+        "Gross Box 1 tax 3575.00 < raw credits (3115 + 832.40 = 3947.40) -> credits capped at 3575.00, netTax = 0.00."
+      ]
+    },
+    {
+      "id": "NL-2026-AK-SEG1-T1-11965",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "nl-box1-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S2"
+      ],
+      "input": {
+        "period": "annual",
+        "grossInput": "11965.00",
+        "vakMode": "none",
+        "taxCredit": true,
+        "exactAnnual": "0.00"
+      },
+      "expected": {
+        "baseAnnualGrossEur": "1196500",
+        "vakGrossEur": "0",
+        "totalAnnualGrossEur": "1196500",
+        "monthlyNetEur": "98321",
+        "vakNetEur": "0",
+        "vakMarginalBps": "0",
+        "effectiveTaxBps": "139",
+        "marginalRateBps": "140",
+        "grossBox1TaxEur": "427749",
+        "ahkEur": "311500",
+        "akEur": "99597",
+        "totalCreditsEur": "411097",
+        "netTaxEur": "16652",
+        "netAnnualEur": "1179848"
+      },
+      "derivation": [
+        "2026 AK segment 1 endpoint: 11965 * 8.324% = 995.9666 EUR; AHK=3115.00; total credits 4110.97 < Box 1 tax 4276.99."
+      ]
+    },
+    {
+      "id": "NL-2026-AK-SEG2-T2-25845",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "nl-box1-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S2"
+      ],
+      "input": {
+        "period": "annual",
+        "grossInput": "25845.00",
+        "vakMode": "none",
+        "taxCredit": true,
+        "exactAnnual": "0.00"
+      },
+      "expected": {
+        "baseAnnualGrossEur": "2584500",
+        "vakGrossEur": "0",
+        "totalAnnualGrossEur": "2584500",
+        "monthlyNetEur": "208504",
+        "vakNetEur": "0",
+        "vakMarginalBps": "0",
+        "effectiveTaxBps": "319",
+        "marginalRateBps": "3872",
+        "grossBox1TaxEur": "923959",
+        "ahkEur": "311500",
+        "akEur": "530005",
+        "totalCreditsEur": "841505",
+        "netTaxEur": "82454",
+        "netAnnualEur": "2502046"
+      },
+      "derivation": [
+        "2026 AK segment 2 endpoint: 996 + 0.31009*(25845-11965) = 5300.0492 EUR; AHK=3115.00."
+      ]
+    },
+    {
+      "id": "NL-2026-AK-SEG3-MID-35000",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "nl-box1-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1",
+        "S2"
+      ],
+      "input": {
+        "period": "annual",
+        "grossInput": "35000.00",
+        "vakMode": "none",
+        "taxCredit": true,
+        "exactAnnual": "0.00"
+      },
+      "expected": {
+        "baseAnnualGrossEur": "3500000",
+        "vakGrossEur": "0",
+        "totalAnnualGrossEur": "3500000",
+        "monthlyNetEur": "256202",
+        "vakNetEur": "0",
+        "vakMarginalBps": "0",
+        "effectiveTaxBps": "1216",
+        "marginalRateBps": "4020",
+        "grossBox1TaxEur": "1251250",
+        "ahkEur": "277821",
+        "akEur": "547852",
+        "totalCreditsEur": "825673",
+        "netTaxEur": "425577",
+        "netAnnualEur": "3074423"
+      },
+      "derivation": [
+        "2026 AK segment 3 midpoint and AHK taper active above 29736 EUR."
+      ]
+    },
+    {
+      "id": "NL-2026-AHK-START-29736",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "nl-box1-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S2"
+      ],
+      "input": {
+        "period": "annual",
+        "grossInput": "29736.00",
+        "vakMode": "none",
+        "taxCredit": true,
+        "exactAnnual": "0.00"
+      },
+      "expected": {
+        "baseAnnualGrossEur": "2973600",
+        "vakGrossEur": "0",
+        "totalAnnualGrossEur": "2973600",
+        "monthlyNetEur": "229969",
+        "vakNetEur": "0",
+        "vakMarginalBps": "0",
+        "effectiveTaxBps": "720",
+        "marginalRateBps": "4020",
+        "grossBox1TaxEur": "1063062",
+        "ahkEur": "311500",
+        "akEur": "537587",
+        "totalCreditsEur": "849087",
+        "netTaxEur": "213975",
+        "netAnnualEur": "2759625"
+      },
+      "derivation": [
+        "2026 AHK taper threshold: AHK remains full 3115.00 EUR."
+      ]
+    },
+    {
+      "id": "NL-2026-AK-PHASEOUT-END-132920",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "nl-box1-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S2"
+      ],
+      "input": {
+        "period": "annual",
+        "grossInput": "132920.00",
+        "vakMode": "none",
+        "taxCredit": true,
+        "exactAnnual": "0.00"
+      },
+      "expected": {
+        "baseAnnualGrossEur": "13292000",
+        "vakGrossEur": "0",
+        "totalAnnualGrossEur": "13292000",
+        "monthlyNetEur": "643270",
+        "vakNetEur": "0",
+        "vakMarginalBps": "0",
+        "effectiveTaxBps": "4193",
+        "marginalRateBps": "4950",
+        "grossBox1TaxEur": "5572755",
+        "ahkEur": "0",
+        "akEur": "0",
+        "totalCreditsEur": "0",
+        "netTaxEur": "5572755",
+        "netAnnualEur": "7719245"
+      },
+      "derivation": [
+        "2026 AK phase-out completes at 132920 EUR -> AK = 0.00 EUR, marginal rate = 49.50%."
+      ]
+    },
+    {
+      "id": "NL-2026-MONTHLY-4000-PLUS8",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "nl-box1-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1",
+        "S2"
+      ],
+      "input": {
+        "period": "monthly",
+        "grossInput": "4000.00",
+        "vakMode": "plus8",
+        "taxCredit": true,
+        "exactAnnual": "0.00"
+      },
+      "expected": {
+        "baseAnnualGrossEur": "4800000",
+        "vakGrossEur": "384000",
+        "totalAnnualGrossEur": "5184000",
+        "monthlyNetEur": "317914",
+        "vakNetEur": "190203",
+        "vakMarginalBps": "5047",
+        "effectiveTaxBps": "2274",
+        "marginalRateBps": "5047",
+        "grossBox1TaxEur": "1876732",
+        "ahkEur": "170079",
+        "akEur": "527825",
+        "totalCreditsEur": "697904",
+        "netTaxEur": "1178828",
+        "netAnnualEur": "4005172"
+      },
+      "derivation": [
+        "Default preset: 4000/mo -> base 48000, vak 3840 (8%), total 51840; reveals ~50.47% marginal rate on May holiday pay."
+      ]
+    },
+    {
+      "id": "NL-2026-ANNUAL-54000-INCL8",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "nl-box1-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1",
+        "S2"
+      ],
+      "input": {
+        "period": "annual",
+        "grossInput": "54000.00",
+        "vakMode": "incl8",
+        "taxCredit": true,
+        "exactAnnual": "0.00"
+      },
+      "expected": {
+        "baseAnnualGrossEur": "5000000",
+        "vakGrossEur": "400000",
+        "totalAnnualGrossEur": "5400000",
+        "monthlyNetEur": "326169",
+        "vakNetEur": "198128",
+        "vakMarginalBps": "5047",
+        "effectiveTaxBps": "2385",
+        "marginalRateBps": "5047",
+        "grossBox1TaxEur": "1957862",
+        "ahkEur": "156259",
+        "akEur": "513764",
+        "totalCreditsEur": "670023",
+        "netTaxEur": "1287839",
+        "netAnnualEur": "4112161"
+      },
+      "derivation": [
+        "54000 incl. 8% -> base 50000.00, vak 4000.00, total 54000.00."
+      ]
+    },
+    {
+      "id": "NL-2026-NO-TAX-CREDIT-50K",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "nl-box1-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1"
+      ],
+      "input": {
+        "period": "annual",
+        "grossInput": "50000.00",
+        "vakMode": "none",
+        "taxCredit": false,
+        "exactAnnual": "0.00"
+      },
+      "expected": {
+        "baseAnnualGrossEur": "5000000",
+        "vakGrossEur": "0",
+        "totalAnnualGrossEur": "5000000",
+        "monthlyNetEur": "266032",
+        "vakNetEur": "0",
+        "vakMarginalBps": "0",
+        "effectiveTaxBps": "3615",
+        "marginalRateBps": "3756",
+        "grossBox1TaxEur": "1807622",
+        "ahkEur": "0",
+        "akEur": "0",
+        "totalCreditsEur": "0",
+        "netTaxEur": "1807622",
+        "netAnnualEur": "3192378"
+      },
+      "derivation": [
+        "Loonheffingskorting disabled (2nd job): AHK=0, AK=0, tax equals pure Box 1 tariff."
+      ]
+    },
+    {
+      "id": "NL-2026-EXACT-ANNUAL-ROUNDTRIP-50K",
+      "kind": "historical-regression",
+      "origin": "historical-regression",
+      "ruleVersion": "nl-box1-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1",
+        "S2"
+      ],
+      "input": {
+        "period": "monthly",
+        "grossInput": "4166.67",
+        "vakMode": "none",
+        "taxCredit": true,
+        "exactAnnual": "50000.00"
+      },
+      "expected": {
+        "baseAnnualGrossEur": "5000000",
+        "vakGrossEur": "0",
+        "totalAnnualGrossEur": "5000000",
+        "monthlyNetEur": "326169",
+        "vakNetEur": "0",
+        "vakMarginalBps": "0",
+        "effectiveTaxBps": "2172",
+        "marginalRateBps": "5047",
+        "grossBox1TaxEur": "1807622",
+        "ahkEur": "181851",
+        "akEur": "539804",
+        "totalCreditsEur": "721655",
+        "netTaxEur": "1085967",
+        "netAnnualEur": "3914033"
+      },
+      "derivation": [
+        "NL-BRUTO-NETTO-P1-001: 50000/12 rounds to 4166.67; exactAnnual restores exact 50000.00 base annual gross."
+      ]
+    },
+    {
+      "id": "NL-2026-EXACT-ANNUAL-1M",
+      "kind": "historical-regression",
+      "origin": "historical-regression",
+      "ruleVersion": "nl-box1-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1",
+        "S2"
+      ],
+      "input": {
+        "period": "monthly",
+        "grossInput": "83333.33",
+        "vakMode": "none",
+        "taxCredit": true,
+        "exactAnnual": "1000000.00"
+      },
+      "expected": {
+        "baseAnnualGrossEur": "100000000",
+        "vakGrossEur": "0",
+        "totalAnnualGrossEur": "100000000",
+        "monthlyNetEur": "4292232",
+        "vakNetEur": "0",
+        "vakMarginalBps": "0",
+        "effectiveTaxBps": "4849",
+        "marginalRateBps": "4950",
+        "grossBox1TaxEur": "48493215",
+        "ahkEur": "0",
+        "akEur": "0",
+        "totalCreditsEur": "0",
+        "netTaxEur": "48493215",
+        "netAnnualEur": "51506785"
+      },
+      "derivation": [
+        "NL-BRUTO-NETTO-P1-001: 1,000,000/12 rounds to 83333.33; exactAnnual restores 1,000,000.00 without losing EUR 0.04 or EUR 16,667."
+      ]
+    },
+    {
+      "id": "NL-2026-MAX-MONTHLY-100K",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "nl-box1-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1",
+        "S2"
+      ],
+      "input": {
+        "period": "monthly",
+        "grossInput": "100000.00",
+        "vakMode": "plus8",
+        "taxCredit": true,
+        "exactAnnual": "0.00"
+      },
+      "expected": {
+        "baseAnnualGrossEur": "120000000",
+        "vakGrossEur": "9600000",
+        "totalAnnualGrossEur": "129600000",
+        "monthlyNetEur": "5133899",
+        "vakNetEur": "4848000",
+        "vakMarginalBps": "4950",
+        "effectiveTaxBps": "4872",
+        "marginalRateBps": "4950",
+        "grossBox1TaxEur": "63145215",
+        "ahkEur": "0",
+        "akEur": "0",
+        "totalCreditsEur": "0",
+        "netTaxEur": "63145215",
+        "netAnnualEur": "66454785"
+      },
+      "derivation": [
+        "Maximum monthly salary bound: 100000/mo -> 1200000 base + 96000 vak = 1296000 total."
+      ]
+    },
+    {
+      "id": "NL-2026-MAX-ANNUAL-1P2M",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "nl-box1-2026",
+      "evaluationDate": "2026-12-31",
+      "sourceRefs": [
+        "S1",
+        "S2"
+      ],
+      "input": {
+        "period": "annual",
+        "grossInput": "1200000.00",
+        "vakMode": "none",
+        "taxCredit": true,
+        "exactAnnual": "0.00"
+      },
+      "expected": {
+        "baseAnnualGrossEur": "120000000",
+        "vakGrossEur": "0",
+        "totalAnnualGrossEur": "120000000",
+        "monthlyNetEur": "5133899",
+        "vakNetEur": "0",
+        "vakMarginalBps": "0",
+        "effectiveTaxBps": "4866",
+        "marginalRateBps": "4950",
+        "grossBox1TaxEur": "58393215",
+        "ahkEur": "0",
+        "akEur": "0",
+        "totalCreditsEur": "0",
+        "netTaxEur": "58393215",
+        "netAnnualEur": "61606785"
+      },
+      "derivation": [
+        "Maximum annual salary bound on final day of 2026 ruleSet window (2026-12-31)."
+      ]
+    },
+    {
+      "id": "NL-2026-INCL8-NONEXACT-50K",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "nl-box1-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1",
+        "S2"
+      ],
+      "input": {
+        "period": "annual",
+        "grossInput": "50000.00",
+        "vakMode": "incl8",
+        "taxCredit": true,
+        "exactAnnual": "0.00"
+      },
+      "expected": {
+        "baseAnnualGrossEur": "4629630",
+        "vakGrossEur": "370370",
+        "totalAnnualGrossEur": "5000000",
+        "monthlyNetEur": "310882",
+        "vakNetEur": "183452",
+        "vakMarginalBps": "5047",
+        "effectiveTaxBps": "2172",
+        "marginalRateBps": "5047",
+        "grossBox1TaxEur": "1807622",
+        "ahkEur": "181851",
+        "akEur": "539804",
+        "totalCreditsEur": "721655",
+        "netTaxEur": "1085967",
+        "netAnnualEur": "3914033"
+      },
+      "derivation": [
+        "Non-exact division by 1.08: baseAnnualGross + vakGross = 50000.00 exactly via cent residual."
+      ]
+    },
+    {
+      "id": "NL-2026-MONTHLY-5000-NOCREDIT-PLUS8",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "nl-box1-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1"
+      ],
+      "input": {
+        "period": "monthly",
+        "grossInput": "5000.00",
+        "vakMode": "plus8",
+        "taxCredit": false,
+        "exactAnnual": "0.00"
+      },
+      "expected": {
+        "baseAnnualGrossEur": "6000000",
+        "vakGrossEur": "480000",
+        "totalAnnualGrossEur": "6480000",
+        "monthlyNetEur": "318065",
+        "vakNetEur": "299712",
+        "vakMarginalBps": "3756",
+        "effectiveTaxBps": "3647",
+        "marginalRateBps": "3756",
+        "grossBox1TaxEur": "2363510",
+        "ahkEur": "0",
+        "akEur": "0",
+        "totalCreditsEur": "0",
+        "netTaxEur": "2363510",
+        "netAnnualEur": "4116490"
+      },
+      "derivation": [
+        "2nd job with +8% vakantiegeld and no credits."
+      ]
+    },
+    {
+      "id": "NL-2026-BRACKET2-JUST-ABOVE",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "nl-box1-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1",
+        "S2"
+      ],
+      "input": {
+        "period": "annual",
+        "grossInput": "38884.00",
+        "vakMode": "none",
+        "taxCredit": true,
+        "exactAnnual": "0.00"
+      },
+      "expected": {
+        "baseAnnualGrossEur": "3888400",
+        "vakGrossEur": "0",
+        "totalAnnualGrossEur": "3888400",
+        "monthlyNetEur": "275558",
+        "vakNetEur": "0",
+        "vakMarginalBps": "0",
+        "effectiveTaxBps": "1496",
+        "marginalRateBps": "4201",
+        "grossBox1TaxEur": "1390105",
+        "ahkEur": "252971",
+        "akEur": "555426",
+        "totalCreditsEur": "808397",
+        "netTaxEur": "581708",
+        "netAnnualEur": "3306692"
+      },
+      "derivation": [
+        "EUR 1 into Box 1 Bracket 2 (37.56%) + AHK taper (6.398%) - AK build-up (1.950%) = 42.01% marginal."
+      ]
+    },
+    {
+      "id": "NL-2026-BRACKET3-JUST-ABOVE",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "nl-box1-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1",
+        "S2"
+      ],
+      "input": {
+        "period": "annual",
+        "grossInput": "78427.00",
+        "vakMode": "none",
+        "taxCredit": true,
+        "exactAnnual": "0.00"
+      },
+      "expected": {
+        "baseAnnualGrossEur": "7842700",
+        "vakGrossEur": "0",
+        "totalAnnualGrossEur": "7842700",
+        "monthlyNetEur": "443508",
+        "vakNetEur": "0",
+        "vakMarginalBps": "0",
+        "effectiveTaxBps": "3214",
+        "marginalRateBps": "5601",
+        "grossBox1TaxEur": "2875352",
+        "ahkEur": "0",
+        "akEur": "354744",
+        "totalCreditsEur": "354744",
+        "netTaxEur": "2520608",
+        "netAnnualEur": "5322092"
+      },
+      "derivation": [
+        "EUR 1 into Box 1 Bracket 3 (49.50%) after AHK end + AK taper (6.510%) = 56.01% marginal."
+      ]
+    },
+    {
+      "id": "NL-2026-CENTS-PRECISION",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "nl-box1-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1",
+        "S2"
+      ],
+      "input": {
+        "period": "annual",
+        "grossInput": "52345.67",
+        "vakMode": "plus8",
+        "taxCredit": true,
+        "exactAnnual": "0.00"
+      },
+      "expected": {
+        "baseAnnualGrossEur": "5234567",
+        "vakGrossEur": "418765",
+        "totalAnnualGrossEur": "5653332",
+        "monthlyNetEur": "335852",
+        "vakNetEur": "207422",
+        "vakMarginalBps": "5047",
+        "effectiveTaxBps": "2504",
+        "marginalRateBps": "5047",
+        "grossBox1TaxEur": "2053013",
+        "ahkEur": "140051",
+        "akEur": "497272",
+        "totalCreditsEur": "637323",
+        "netTaxEur": "1415691",
+        "netAnnualEur": "4237641"
+      },
+      "derivation": [
+        "Arbitrary euro-cent input verifies exact sub-cent BigInt arithmetic."
+      ]
+    },
+    {
+      "id": "NL-2025-ANNUAL-60K-NONE",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "nl-box1-2025",
+      "evaluationDate": "2025-06-01",
+      "sourceRefs": [
+        "S1",
+        "S2"
+      ],
+      "input": {
+        "period": "annual",
+        "grossInput": "60000.00",
+        "vakMode": "none",
+        "taxCredit": true,
+        "exactAnnual": "0.00"
+      },
+      "expected": {
+        "baseAnnualGrossEur": "6000000",
+        "vakGrossEur": "0",
+        "totalAnnualGrossEur": "6000000",
+        "monthlyNetEur": "364274",
+        "vakNetEur": "0",
+        "vakMarginalBps": "0",
+        "effectiveTaxBps": "2715",
+        "marginalRateBps": "5033",
+        "grossBox1TaxEur": "2184988",
+        "ahkEur": "106589",
+        "akEur": "449692",
+        "totalCreditsEur": "556281",
+        "netTaxEur": "1628707",
+        "netAnnualEur": "4371293"
+      },
+      "derivation": [
+        "2025 Box 1: 38441*0.3582 + 21559*0.3748 = 21849.0794 -> 21849.08 EUR with 2025 AHK & AK."
+      ]
+    },
+    {
+      "id": "NL-2025-BRACKET1-TOP-38441",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "nl-box1-2025",
+      "evaluationDate": "2025-01-01",
+      "sourceRefs": [
+        "S1",
+        "S2"
+      ],
+      "input": {
+        "period": "annual",
+        "grossInput": "38441.00",
+        "vakMode": "none",
+        "taxCredit": true,
+        "exactAnnual": "0.00"
+      },
+      "expected": {
+        "baseAnnualGrossEur": "3844100",
+        "vakGrossEur": "0",
+        "totalAnnualGrossEur": "3844100",
+        "monthlyNetEur": "271649",
+        "vakNetEur": "0",
+        "vakMarginalBps": "0",
+        "effectiveTaxBps": "1520",
+        "marginalRateBps": "4156",
+        "grossBox1TaxEur": "1376957",
+        "ahkEur": "243208",
+        "akEur": "549442",
+        "totalCreditsEur": "792650",
+        "netTaxEur": "584307",
+        "netAnnualEur": "3259793"
+      },
+      "derivation": [
+        "2025 Box 1 Bracket 1 endpoint on first day of 2025 ruleSet window (2025-01-01)."
+      ]
+    },
+    {
+      "id": "NL-2025-AK-PEAK-43071",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "nl-box1-2025",
+      "evaluationDate": "2025-06-01",
+      "sourceRefs": [
+        "S2"
+      ],
+      "input": {
+        "period": "annual",
+        "grossInput": "43071.00",
+        "vakMode": "none",
+        "taxCredit": true,
+        "exactAnnual": "0.00"
+      },
+      "expected": {
+        "baseAnnualGrossEur": "4307100",
+        "vakGrossEur": "0",
+        "totalAnnualGrossEur": "4307100",
+        "monthlyNetEur": "294198",
+        "vakNetEur": "0",
+        "vakMarginalBps": "0",
+        "effectiveTaxBps": "1803",
+        "marginalRateBps": "4634",
+        "grossBox1TaxEur": "1550489",
+        "ahkEur": "213868",
+        "akEur": "559896",
+        "totalCreditsEur": "773764",
+        "netTaxEur": "776725",
+        "netAnnualEur": "3530375"
+      },
+      "derivation": [
+        "2025 AK peak EUR 5,599.00 at EUR 43,071.00."
+      ]
+    },
+    {
+      "id": "NL-2025-HIGH-150K",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "nl-box1-2025",
+      "evaluationDate": "2025-12-31",
+      "sourceRefs": [
+        "S1",
+        "S2"
+      ],
+      "input": {
+        "period": "annual",
+        "grossInput": "150000.00",
+        "vakMode": "none",
+        "taxCredit": true,
+        "exactAnnual": "0.00"
+      },
+      "expected": {
+        "baseAnnualGrossEur": "15000000",
+        "vakGrossEur": "0",
+        "totalAnnualGrossEur": "15000000",
+        "monthlyNetEur": "713513",
+        "vakNetEur": "0",
+        "vakMarginalBps": "0",
+        "effectiveTaxBps": "4292",
+        "marginalRateBps": "4950",
+        "grossBox1TaxEur": "6437848",
+        "ahkEur": "0",
+        "akEur": "0",
+        "totalCreditsEur": "0",
+        "netTaxEur": "6437848",
+        "netAnnualEur": "8562152"
+      },
+      "derivation": [
+        "2025 above AK phase-out 129,078 -> AHK=0, AK=0, marginal=49.50%."
+      ]
+    },
+    {
+      "id": "NL-2025-MONTHLY-4000-PLUS8",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "nl-box1-2025",
+      "evaluationDate": "2025-06-01",
+      "sourceRefs": [
+        "S1",
+        "S2"
+      ],
+      "input": {
+        "period": "monthly",
+        "grossInput": "4000.00",
+        "vakMode": "plus8",
+        "taxCredit": true,
+        "exactAnnual": "0.00"
+      },
+      "expected": {
+        "baseAnnualGrossEur": "4800000",
+        "vakGrossEur": "384000",
+        "totalAnnualGrossEur": "5184000",
+        "monthlyNetEur": "314601",
+        "vakNetEur": "190744",
+        "vakMarginalBps": "5033",
+        "effectiveTaxBps": "2350",
+        "marginalRateBps": "5033",
+        "grossBox1TaxEur": "1879151",
+        "ahkEur": "158299",
+        "akEur": "502814",
+        "totalCreditsEur": "661113",
+        "netTaxEur": "1218039",
+        "netAnnualEur": "3965961"
+      },
+      "derivation": [
+        "2025 default preset monthly 4000 +8% vakantiegeld."
+      ]
+    },
+    {
+      "id": "NL-2025-AK-SEG1-T1-12169",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "nl-box1-2025",
+      "evaluationDate": "2025-06-01",
+      "sourceRefs": [
+        "S2"
+      ],
+      "input": {
+        "period": "annual",
+        "grossInput": "12169.00",
+        "vakMode": "none",
+        "taxCredit": true,
+        "exactAnnual": "0.00"
+      },
+      "expected": {
+        "baseAnnualGrossEur": "1216900",
+        "vakGrossEur": "0",
+        "totalAnnualGrossEur": "1216900",
+        "monthlyNetEur": "98817",
+        "vakNetEur": "0",
+        "vakMarginalBps": "0",
+        "effectiveTaxBps": "256",
+        "marginalRateBps": "275",
+        "grossBox1TaxEur": "435894",
+        "ahkEur": "306800",
+        "akEur": "97997",
+        "totalCreditsEur": "404797",
+        "netTaxEur": "31097",
+        "netAnnualEur": "1185803"
+      },
+      "derivation": [
+        "2025 AK segment 1 endpoint 12169 * 8.053%."
+      ]
+    },
+    {
+      "id": "NL-2025-AK-SEG2-T2-26288",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "nl-box1-2025",
+      "evaluationDate": "2025-06-01",
+      "sourceRefs": [
+        "S2"
+      ],
+      "input": {
+        "period": "annual",
+        "grossInput": "26288.00",
+        "vakMode": "none",
+        "taxCredit": true,
+        "exactAnnual": "0.00"
+      },
+      "expected": {
+        "baseAnnualGrossEur": "2628800",
+        "vakGrossEur": "0",
+        "totalAnnualGrossEur": "2628800",
+        "monthlyNetEur": "209663",
+        "vakNetEur": "0",
+        "vakMarginalBps": "0",
+        "effectiveTaxBps": "429",
+        "marginalRateBps": "2713",
+        "grossBox1TaxEur": "941636",
+        "ahkEur": "306800",
+        "akEur": "521994",
+        "totalCreditsEur": "828794",
+        "netTaxEur": "112843",
+        "netAnnualEur": "2515957"
+      },
+      "derivation": [
+        "2025 AK segment 2 endpoint 980 + 0.3003*(26288-12169)."
+      ]
+    },
+    {
+      "id": "NL-2025-ZERO-INCOME",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "nl-box1-2025",
+      "evaluationDate": "2025-06-01",
+      "sourceRefs": [
+        "S1",
+        "S2"
+      ],
+      "input": {
+        "period": "annual",
+        "grossInput": "0.00",
+        "vakMode": "none",
+        "taxCredit": true,
+        "exactAnnual": "0.00"
+      },
+      "expected": {
+        "baseAnnualGrossEur": "0",
+        "vakGrossEur": "0",
+        "totalAnnualGrossEur": "0",
+        "monthlyNetEur": "0",
+        "vakNetEur": "0",
+        "vakMarginalBps": "0",
+        "effectiveTaxBps": "0",
+        "marginalRateBps": "0",
+        "grossBox1TaxEur": "0",
+        "ahkEur": "0",
+        "akEur": "0",
+        "totalCreditsEur": "0",
+        "netTaxEur": "0",
+        "netAnnualEur": "0"
+      },
+      "derivation": [
+        "2025 zero income baseline."
+      ]
+    }
+  ],
+  "r230Probes": {
+    "amount": {
+      "basis": "NL-BN-AMOUNT-001: Non-negative EUR with 2 decimal digits, dot decimal, comma grouping up to EUR 1,200,000.00",
+      "digits": 2,
+      "decimal": ".",
+      "group": ",",
+      "allowGrouping": true,
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "max": "120000000",
+      "grouped": [
+        "48,000.50",
+        4800050
+      ],
+      "extra": [
+        [
+          "1,200,000.00",
+          120000000
+        ],
+        [
+          "1200000.01",
+          null
+        ],
+        [
+          "48000.123",
+          null
+        ],
+        [
+          "-1",
+          null
+        ],
+        [
+          "48,00.50",
+          null
+        ]
+      ]
+    },
+    "fields": {
+      "grossInputField": {
+        "basis": "NL-BN-FIELD-GROSS-001: Invalid or over-limit grossInput retracts netAnnualEur and recovers cleanly",
+        "field": "grossInput",
+        "outputId": "netAnnualEur",
+        "valid": [
+          {
+            "period": "annual",
+            "grossInput": "100000.00",
+            "vakMode": "none",
+            "taxCredit": true,
+            "exactAnnual": "0.00"
+          },
+          6271089
+        ],
+        "cases": [
+          [
+            {
+              "period": "annual",
+              "grossInput": "",
+              "vakMode": "none",
+              "taxCredit": true,
+              "exactAnnual": "0.00"
+            },
+            null
+          ],
+          [
+            {
+              "period": "annual",
+              "grossInput": "-500",
+              "vakMode": "none",
+              "taxCredit": true,
+              "exactAnnual": "0.00"
+            },
+            null
+          ],
+          [
+            {
+              "period": "annual",
+              "grossInput": "1200000.01",
+              "vakMode": "none",
+              "taxCredit": true,
+              "exactAnnual": "0.00"
+            },
+            null
+          ],
+          [
+            {
+              "period": "monthly",
+              "grossInput": "100000.01",
+              "vakMode": "none",
+              "taxCredit": true,
+              "exactAnnual": "0.00"
+            },
+            null
+          ],
+          [
+            {
+              "period": "annual",
+              "grossInput": "0.00",
+              "vakMode": "none",
+              "taxCredit": true,
+              "exactAnnual": "0.00"
+            },
+            0
+          ],
+          [
+            {
+              "period": "annual",
+              "grossInput": "100000.00",
+              "vakMode": "none",
+              "taxCredit": true,
+              "exactAnnual": "0.00"
+            },
+            6271089
+          ]
+        ]
+      }
+    },
+    "boundaries": {
+      "box1Bracket1And2Boundary": {
+        "basis": "NL-BN-BOUNDARY-B1-2026: Belastingdienst 2026 Box 1 35.75% -> 37.56% at EUR 38,883.00",
+        "field": "grossInput",
+        "outputId": "grossBox1TaxEur",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          {
+            "period": "annual",
+            "grossInput": "38882.00",
+            "vakMode": "none",
+            "taxCredit": true,
+            "exactAnnual": "0.00"
+          },
+          1390032
+        ],
+        "at": [
+          {
+            "period": "annual",
+            "grossInput": "38883.00",
+            "vakMode": "none",
+            "taxCredit": true,
+            "exactAnnual": "0.00"
+          },
+          1390067
+        ],
+        "after": [
+          {
+            "period": "annual",
+            "grossInput": "38884.00",
+            "vakMode": "none",
+            "taxCredit": true,
+            "exactAnnual": "0.00"
+          },
+          1390105
+        ]
+      },
+      "ahkPhaseOutEndBoundary": {
+        "basis": "NL-BN-BOUNDARY-AHK-END-2026: 2026 AHK tapers to 0.00 EUR at EUR 78,424.00 (statutory cap EUR 78,426.00)",
+        "field": "grossInput",
+        "outputId": "ahkEur",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          {
+            "period": "annual",
+            "grossInput": "78422.00",
+            "vakMode": "none",
+            "taxCredit": true,
+            "exactAnnual": "0.00"
+          },
+          7
+        ],
+        "at": [
+          {
+            "period": "annual",
+            "grossInput": "78423.00",
+            "vakMode": "none",
+            "taxCredit": true,
+            "exactAnnual": "0.00"
+          },
+          1
+        ],
+        "after": [
+          {
+            "period": "annual",
+            "grossInput": "78426.00",
+            "vakMode": "none",
+            "taxCredit": true,
+            "exactAnnual": "0.00"
+          },
+          0
+        ]
+      },
+      "akPhaseOutEndBoundary": {
+        "basis": "NL-BN-BOUNDARY-AK-END-2026: 2026 AK finishes tapering at EUR 132,919.19 (statutory ceiling EUR 132,920.00)",
+        "field": "grossInput",
+        "outputId": "marginalRateBps",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          {
+            "period": "annual",
+            "grossInput": "132918.00",
+            "vakMode": "none",
+            "taxCredit": true,
+            "exactAnnual": "0.00"
+          },
+          5601
+        ],
+        "at": [
+          {
+            "period": "annual",
+            "grossInput": "132919.00",
+            "vakMode": "none",
+            "taxCredit": true,
+            "exactAnnual": "0.00"
+          },
+          5073
+        ],
+        "after": [
+          {
+            "period": "annual",
+            "grossInput": "132920.00",
+            "vakMode": "none",
+            "taxCredit": true,
+            "exactAnnual": "0.00"
+          },
+          4950
+        ]
+      }
+    }
+  }
+}

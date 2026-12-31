@@ -193,24 +193,23 @@ function renderChart(res) {
   const W = 640;
   const barX = 12;
   const barW = W - 24;
-  const barY = 18;
-  const barH = 26;
+  const barY = 14;
+  const barH = 24;
 
   const gross = res.totalAnnualGross;
   const net = res.totalEval.netAnnual;
   const netTax = res.totalEval.netTax;
+  const grossBox1 = res.totalEval.grossBox1Tax;
   const credits = res.totalEval.totalCredits;
   const totalPool = gross > 0 ? gross : 1;
 
-  const netPct = (net / totalPool) * 100;
-  const taxPct = (netTax / totalPool) * 100;
-  const savedPct = Math.max(0, 100 - netPct - taxPct);
-
-  const wNet = (net / totalPool) * barW;
-  const wTax = (netTax / totalPool) * barW;
-  const wSaved = Math.max(0, barW - wNet - wTax);
+  const netPct = gross > 0 ? (net / totalPool) * 100 : 0;
+  const taxPct = gross > 0 ? (netTax / totalPool) * 100 : 0;
+  const wNet = gross > 0 ? (net / totalPool) * barW : 0;
+  const wTax = gross > 0 ? Math.max(0, barW - wNet) : 0;
 
   const nodes = [];
+  // Main bar: 100% of total annual gross = Net take-home + Net Box 1 tax
   nodes.push(svgEl('rect', {
     x: barX, y: barY, width: barW, height: barH, rx: 6,
     fill: '#e2e0d5'
@@ -225,36 +224,37 @@ function renderChart(res) {
     }
     if (wTax > 0.5) {
       nodes.push(svgEl('rect', {
-        x: barX + wNet, y: barY, width: wTax, height: barH, rx: 0,
+        x: barX + wNet, y: barY, width: wTax, height: barH, rx: 4,
         fill: '#c56542'
-      }));
-    }
-    if (wSaved > 0.5) {
-      nodes.push(svgEl('rect', {
-        x: barX + wNet + wTax, y: barY, width: wSaved, height: barH, rx: 4,
-        fill: '#d6c38d'
       }));
     }
   }
 
   nodes.push(svgEl('text', {
-    x: barX, y: 62, fill: '#252f28', 'font-size': 12, 'font-weight': 700
+    x: barX, y: 54, fill: '#252f28', 'font-size': 12, 'font-weight': 700
   }, netPct.toFixed(1) + '%'));
 
   if (taxPct > 0.1) {
     nodes.push(svgEl('text', {
-      x: barX + Math.min(barW - 60, wNet + wTax / 2), y: 62,
-      'text-anchor': 'middle', fill: '#a63429', 'font-size': 12, 'font-weight': 600
+      x: barX + barW, y: 54,
+      'text-anchor': 'end', fill: '#a63429', 'font-size': 12, 'font-weight': 600
     }, taxPct.toFixed(1) + '%'));
   }
 
-  if (savedPct > 0.5) {
-    nodes.push(svgEl('text', {
-      x: barX + barW, y: 62, 'text-anchor': 'end',
-      fill: '#756125', 'font-size': 12, 'font-weight': 600
-    }, '+' + savedPct.toFixed(1) + '%'));
+  // Secondary bar: Credits saved relative to gross Box 1 tax before credits
+  const credY = 64;
+  const credH = 6;
+  const credRatio = grossBox1 > 0 ? Math.min(1, credits / grossBox1) : 0;
+  nodes.push(svgEl('rect', {
+    x: barX, y: credY, width: barW, height: credH, rx: 3,
+    fill: '#ebe8dd'
+  }));
+  if (credRatio > 0.002) {
+    nodes.push(svgEl('rect', {
+      x: barX, y: credY, width: Math.max(4, credRatio * barW), height: credH, rx: 3,
+      fill: '#d6c38d'
+    }));
   }
-
   svg.replaceChildren(...nodes);
 }
 
@@ -265,6 +265,12 @@ function render() {
   state = res.config;
 
   // Hero card
+  const reviewNoticeEl = el('reviewNotice');
+  if (reviewNoticeEl && typeof checkReviewDue === 'function') {
+    const rev = checkReviewDue();
+    reviewNoticeEl.textContent = t.reviewDueWarning.replace('{date}', LAW_META.reviewDue);
+    reviewNoticeEl.hidden = !rev.due;
+  }
   el('effBadge').textContent = t.effBadge
     .replace('{year}', state.taxYear)
     .replace('{eff}', res.effectiveTaxPct.toFixed(1));
@@ -300,13 +306,12 @@ function render() {
   el('grossUp').setAttribute('aria-label', '+' + step);
 
   const grossInput = el('grossInput');
+  grossInput.max = state.period === 'monthly' ? '100000' : '1200000';
   if (document.activeElement !== grossInput) grossInput.value = String(state.grossInput);
 
   const range = el('grossRange');
-  range.min = state.period === 'monthly' ? '1500' : '18000';
-  range.max = state.period === 'monthly' ? '12000' : '150000';
-  range.step = state.period === 'monthly' ? '50' : '500';
-  range.value = String(Math.min(Number(range.max), Math.max(Number(range.min), state.grossInput)));
+  if (state.period === 'monthly') syncAmountRange(range, state.grossInput, 1500, 12000, 50);
+  else syncAmountRange(range, state.grossInput, 18000, 150000, 500);
 
   const presetValues = PRESETS[state.period];
   for (const btn of document.querySelectorAll('[data-preset]')) {
@@ -340,9 +345,9 @@ for (const btn of document.querySelectorAll('[data-period]')) {
     const nextPeriod = btn.dataset.period;
     if (nextPeriod === state.period) return;
     const converted = nextPeriod === 'annual'
-      ? Math.round(state.grossInput * 12)
-      : Math.round(state.grossInput / 12);
-    state = normalizeConfig({ ...state, period: nextPeriod, grossInput: converted });
+      ? state.exactAnnual ?? Math.round(state.grossInput * 1200) / 100
+      : Math.round(state.grossInput * 100 / 12) / 100;
+    state = normalizeConfig({ ...state, period: nextPeriod, grossInput: converted, exactAnnual: nextPeriod === 'monthly' ? state.grossInput : null });
     saveState();
     render();
   };
@@ -375,14 +380,14 @@ for (const btn of document.querySelectorAll('[data-credit]')) {
 for (const btn of document.querySelectorAll('[data-preset]')) {
   btn.onclick = () => {
     const val = PRESETS[state.period][Number(btn.dataset.preset)];
-    state = normalizeConfig({ ...state, grossInput: val });
+    state = normalizeConfig({ ...state, grossInput: val, exactAnnual: null });
     saveState();
     render();
   };
 }
 
 function updateGross(next) {
-  state = normalizeConfig({ ...state, grossInput: next });
+  state = normalizeConfig({ ...state, grossInput: next, exactAnnual: null });
   saveState();
   render();
 }
@@ -479,3 +484,17 @@ window.addEventListener('unhandledrejection', () => {
 });
 
 translate();
+
+// Anchor the original step at the accepted amount. Keep the window while
+// dragging so the opposite arrow can return to the starting amount.
+function syncAmountRange(range, value, low, high, step) {
+  const ticks = n => Math.floor(n / step + 1e-8);
+  const offset = (value - Number(range.min)) / step;
+  if (Number(range.step) !== step || value < Number(range.min) ||
+      value > Number(range.max) || Math.abs(offset - Math.round(offset)) > 1e-8) {
+    range.step = String(step);
+    range.min = String(+(value - Math.max(0, ticks(value - low)) * step).toFixed(8));
+    range.max = String(+(value + Math.max(0, ticks(high - value)) * step).toFixed(8));
+  }
+  range.value = String(value);
+}

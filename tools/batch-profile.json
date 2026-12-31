@@ -1,0 +1,49 @@
+{
+  "version": "1.0.0",
+  "sourceVersion": "calculator-kit-1.1.0",
+  "shared": [
+    "calc-kit.js",
+    "tools/calculator-kit/calc-kit.css",
+    "tools/calculator-kit/runtime/json-schema-check.mjs",
+    "tools/calculator-kit/runtime/numeric.mjs",
+    "tools/calculator-kit/runtime/calendar.mjs",
+    "tools/calculator-kit/runtime/guardrails.mjs",
+    "tools/calculator-kit/runtime/primitives.mjs",
+    "tools/calculator-kit/runtime/validate.mjs",
+    "tools/calculator-kit/runtime/engine.mjs",
+    "tools/calculator-kit/runtime/runtime-ui.mjs"
+  ],
+  "artifacts": [
+    "calc-descriptor.js",
+    "tools/calculator-kit/descriptor.json",
+    "tools/calculator-kit/calculator-kit.lock.json",
+    "tools/oracles/index.json"
+  ],
+  "checks": {
+    "amountInput": {
+      "kind": "amount",
+      "basis": "NL-BN-AMOUNT-001: Non-negative EUR with 2 decimal digits, dot decimal, comma grouping up to EUR 1,200,000.00",
+      "regional": true
+    },
+    "grossInputField": {
+      "kind": "field",
+      "basis": "NL-BN-FIELD-GROSS-001: Invalid or over-limit grossInput retracts netAnnualEur and recovers cleanly",
+      "regional": true
+    },
+    "box1Bracket1And2Boundary": {
+      "kind": "boundary",
+      "basis": "NL-BN-BOUNDARY-B1-2026: Belastingdienst 2026 Box 1 35.75% -> 37.56% at EUR 38,883.00",
+      "regional": true
+    },
+    "ahkPhaseOutEndBoundary": {
+      "kind": "boundary",
+      "basis": "NL-BN-BOUNDARY-AHK-END-2026: 2026 AHK tapers to 0.00 EUR at EUR 78,424.00 (statutory cap EUR 78,426.00)",
+      "regional": true
+    },
+    "akPhaseOutEndBoundary": {
+      "kind": "boundary",
+      "basis": "NL-BN-BOUNDARY-AK-END-2026: 2026 AK finishes tapering at EUR 132,919.19 (statutory ceiling EUR 132,920.00)",
+      "regional": true
+    }
+  }
+}

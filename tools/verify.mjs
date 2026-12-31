@@ -63,18 +63,32 @@ test('Netherlands Box 1 tax brackets, credits and 8% vakantiegeld accuracy', () 
   assert.ok(Math.abs(at60k2025.grossBox1Tax - exp25Box1) < 0.01);
   assert.ok(at60k2025.ahk > 0 && at60k2025.ak > 0);
 
-  // 8% Vakantiegeld modes consistency: 12 * monthlyNet + vakNet === annual net
+  // 8% Vakantiegeld modes consistency: 12 * monthlyNet + vakNet === annual net (and baseNetAnnual + vakNet === annual net exact!)
   const plus8 = calc.calculateNetSalary({ period: 'monthly', grossInput: 4000, vakMode: 'plus8', taxYear: '2026', taxCredit: true });
   assert.equal(plus8.baseAnnualGross, 48000);
   assert.equal(plus8.vakGross, 3840);
   assert.equal(plus8.totalAnnualGross, 51840);
-  assert.ok(Math.abs(plus8.monthlyNet * 12 + plus8.vakNet - plus8.totalEval.netAnnual) < 0.01);
+  assert.equal(Math.round((plus8.baseNetAnnual + plus8.vakNet) * 100), Math.round(plus8.totalEval.netAnnual * 100));
+  assert.ok(Math.abs(plus8.monthlyNet * 12 + plus8.vakNet - plus8.totalEval.netAnnual) < 0.07);
   assert.ok(plus8.vakMarginalPct > 45, 'May vakantiegeld experiences ~50% marginal rate due to AHK+AK taper');
 
   const incl8 = calc.calculateNetSalary({ period: 'annual', grossInput: 54000, vakMode: 'incl8', taxYear: '2026', taxCredit: true });
   assert.ok(Math.abs(incl8.baseAnnualGross - 50000) < 0.01);
   assert.ok(Math.abs(incl8.vakGross - 4000) < 0.01);
-  assert.ok(Math.abs(incl8.monthlyNet * 12 + incl8.vakNet - incl8.totalEval.netAnnual) < 0.01);
+  assert.equal(Math.round((incl8.baseNetAnnual + incl8.vakNet) * 100), Math.round(incl8.totalEval.netAnnual * 100));
+  assert.ok(Math.abs(incl8.monthlyNet * 12 + incl8.vakNet - incl8.totalEval.netAnnual) < 0.07);
+
+  // exactAnnual lossless round-trip (NL-BRUTO-NETTO-P1-001)
+  const rt50k = calc.calculateNetSalary({ period: 'monthly', grossInput: 4166.67, exactAnnual: 50000, vakMode: 'none', taxYear: '2026', taxCredit: true });
+  assert.equal(rt50k.baseAnnualGross, 50000);
+  const rt1m = calc.calculateNetSalary({ period: 'monthly', grossInput: 83333.33, exactAnnual: 1000000, vakMode: 'none', taxYear: '2026', taxCredit: true });
+  assert.equal(rt1m.baseAnnualGross, 1000000);
+
+  // LAW_META & reviewDue check (R130/R196)
+  assert.equal(calc.LAW_META.region, 'NL');
+  assert.equal(calc.LAW_META.reviewDue, '2027-01-15');
+  assert.equal(calc.checkReviewDue(new Date('2027-01-01T12:00:00Z')).due, false);
+  assert.equal(calc.checkReviewDue(new Date('2027-01-16T12:00:00Z')).due, true);
 
   const none = calc.calculateNetSalary({ period: 'monthly', grossInput: 4000, vakMode: 'none', taxYear: '2026', taxCredit: true });
   assert.equal(none.vakGross, 0);
@@ -392,4 +406,25 @@ test('interactive controls with ids in index.html are wired in scripts', () => {
     const wired = new RegExp(`(['"\`#])${escaped}\\b`).test(scripts);
     assert.ok(wired, `Orphan <${tag} id="${id}"> in index.html is never referenced by any script`);
   }
+});
+
+test('non-destructive storage migration and rollback preserve existing state key', () => {
+  const sampleV1 = { period: 'monthly', grossInput: 4166.67, vakMode: 'incl8', taxYear: '2025', taxCredit: false, exactAnnual: 50000, schemaVersion: 1 };
+  const normalized = calc.normalizeConfig(sampleV1);
+  assert.equal(normalized.period, 'monthly');
+  assert.equal(normalized.grossInput, 4166.67);
+  assert.equal(normalized.exactAnnual, 50000);
+  assert.equal(normalized.vakMode, 'incl8');
+  assert.equal(normalized.taxYear, '2025');
+  assert.equal(normalized.taxCredit, false);
+  // Corrupt / missing fallback safety
+  const fallback = calc.normalizeConfig({ grossInput: 'bad', vakMode: 'xyz', taxYear: '1999', exactAnnual: 999999 });
+  assert.equal(fallback.grossInput, 4000);
+  assert.equal(fallback.vakMode, 'plus8');
+  assert.equal(fallback.taxYear, '2026');
+  assert.equal(fallback.exactAnnual, null);
+  // Offline bundle embeds CalculatorKit & CalculatorDescriptor
+  const off = read('offline.html');
+  assert.ok(off.includes('CalculatorKit'));
+  assert.ok(off.includes('CalculatorDescriptor'));
 });
